@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MRI Safety Incident Monitor</title>
 <meta name="description" content="MRI-related medical device incidents, field safety notices and recalls from FDA MAUDE and other regulator databases.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=dev">
 </head>
 <body>
 <div class="wrap">
@@ -30,7 +30,7 @@
 
   <footer>
     <p><b>Sources.</b> FDA MAUDE (via openFDA), UK MHRA Field Safety Notices, Swissmedic FSCA list, BfArM, IGJ, ANSM, HPRA, Brazil ANVISA (Notivisa open data), Health Canada Medical Device Incidents, and <b>PMDA JAMDER</b> (Pharmaceuticals and Medical Devices Agency, Japan, medical device malfunction report database). Each record links to the original publication.</p>
-    <p><b>How to read this.</b> Records are found by keyword search, then classified by a large language model (MRI relevance, device involved, implant class, hazard type, outcome). Classifications are automated and can be wrong; the original report is the reference. Only analysed records are shown; keyword matches still awaiting LLM analysis are counted in the note at the top and appear here once analysed (nightly). Regulator reports are not proof that a device caused an event, and counts depend on reporting habits; they are not incidence rates.</p>
+    <p><b>How to read this.</b> Records are found by keyword search, then classified by a large language model (MRI relevance, device involved, implant class, hazard type, outcome). Classifications are automated and can be wrong; the original report is the reference. Only analysed records are shown; keyword matches still awaiting LLM analysis are counted in the note at the top (tick the box there to include them) and appear here once analysed (nightly). Regulator reports are not proof that a device caused an event, and counts depend on reporting habits; they are not incidence rates.</p>
     <p id="footMeta"></p>
   </footer>
 </div>
@@ -45,6 +45,6 @@
   <div class="db" id="dBody"></div>
 </dialog>
 
-<script src="app.js"></script>
+<script src="app.js?v=dev"></script>
 </body>
 </html>

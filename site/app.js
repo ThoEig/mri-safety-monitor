@@ -42,7 +42,7 @@ const DIM = Object.fromEntries(DIMS.map(d => [d.key, d]));
 
 let D = null;              // loaded dataset
 let hay = [];              // lowercase search text per row
-const state = { sel: {}, q: "", preset: "all", d0: "", d1: "", sort: "date", dir: -1, page: 0 };
+const state = { sel: {}, q: "", showPending: false, preset: "all", d0: "", d1: "", sort: "date", dir: -1, page: 0 };
 let dkey = [], dprec = [];   // per row: comparable date (YYYY-MM-DD, missing parts = 01) and its precision (y/m/d)
 
 // Time frame presets: from-date relative to today, open end.
@@ -124,6 +124,7 @@ async function load() {
 function writeHash() {
   const p = new URLSearchParams();
   if (state.q) p.set("q", state.q);
+  if (state.showPending) p.set("pending", "1");
   if (state.preset !== "all" && state.preset !== "custom") p.set("time", state.preset);
   else if (state.preset === "custom") { if (state.d0) p.set("from", state.d0); if (state.d1) p.set("to", state.d1); }
   for (const d of DIMS) {
@@ -143,6 +144,7 @@ function isDefaultStatus(s) { const d = defaultStatus(); return s.size === d.siz
 function readHash(initial) {
   const p = new URLSearchParams(location.hash.slice(1));
   state.q = p.get("q") || "";
+  state.showPending = p.get("pending") === "1";
   const tp = p.get("time"), f = p.get("from") || "", to = p.get("to") || "";
   const okDate = v => /^\d{4}(-\d{2}-\d{2})?$/.test(v) ? (v.length === 4 ? null : v) : "";
   if (tp && presetRange(tp)) { state.preset = tp; [state.d0, state.d1] = presetRange(tp); }
@@ -176,16 +178,18 @@ function compute() {
       if (!k || (state.d0 && k < state.d0) || (state.d1 && k > state.d1)) continue;
     }
     if (terms.length) { const s = hay[i]; if (!terms.every(t => s.includes(t))) continue; }
-    if (pending) {
+    if (pending && !state.showPending) {
       if (active.every(d => !SOURCE_DIMS.has(d.key) || state.sel[d.key].has(r[d.col]))) awaitingN++;
       continue;
     }
     let fails = 0, failed = null;
     for (const d of active) {
+      if (pending && d.key === "status") continue;   // the MRI relevance filter applies to analysed records only
       if (!state.sel[d.key].has(r[d.col])) { fails++; failed = d; if (fails > 1) break; }
     }
     if (fails === 0) {
       matched.push(i);
+      if (pending) awaitingN++;
       for (const d of DIMS) dimCounts[d.key][r[d.col]]++;
     } else if (fails === 1) {
       dimCounts[failed.key][r[failed.col]]++;
@@ -261,7 +265,7 @@ function buildFilters() {
 }
 
 function dimCodes(d) {
-  const n = D.dicts[d.dict].length, codes = [...Array(n).keys()].filter(c => D.dicts[d.dict][c] !== AWAIT);
+  const n = D.dicts[d.dict].length, codes = [...Array(n).keys()].filter(c => state.showPending ? d.key !== "status" || D.dicts[d.dict][c] !== AWAIT : D.dicts[d.dict][c] !== AWAIT);
   if (d.order) return codes.sort((a, b) => idx(d.order, D.dicts[d.dict][a]) - idx(d.order, D.dicts[d.dict][b]));
   const cnt = dimCounts[d.key];
   return codes.sort((a, b) => (MUTED.has(D.dicts[d.dict][a]) - MUTED.has(D.dicts[d.dict][b])) || cnt[b] - cnt[a]
@@ -374,13 +378,21 @@ function renderTiles() {
   const tile = (lab, val, sub, hero) => h("div", { class: `tile${hero ? " hero" : ""}` },
     h("div", { class: "label", text: lab }), h("div", { class: "value", text: fmt(val) }), sub ? h("div", { class: "sub", text: sub }) : null);
   document.getElementById("tiles").replaceChildren(
-    tile("Records shown", matched.length, `of ${fmt(analysedTotal)} analysed records`, true),
+    tile("Records shown", matched.length, state.showPending ? `of ${fmt(rows.length)} in the database` : `of ${fmt(analysedTotal)} analysed records`, true),
     tile("Confirmed MRI-related", yes, `${pct(yes, matched.length)} of records shown`),
     tile("Fatal or irreversible harm", serious, `${pct(serious, matched.length)} of records shown`));
   const n = document.getElementById("notice");
-  n.hidden = !awaitingN;
-  n.replaceChildren(h("b", { text: `${fmt(awaitingN)} further records are awaiting LLM analysis` }),
-    " and are not shown yet. They appear here once analysed; the analysis runs every night.");
+  const cb = h("input", { type: "checkbox", id: "showPending" });
+  cb.checked = state.showPending;
+  cb.addEventListener("change", () => { state.showPending = cb.checked; state.page = 0; update(); });
+  const text = state.showPending
+    ? [h("b", { text: `${fmt(awaitingN)} of the records shown are awaiting LLM analysis.` }),
+       " They are keyword matches: some are not MRI incidents, and their device class, category and outcome are not known yet."]
+    : [h("b", { text: `${fmt(awaitingN)} further records are awaiting LLM analysis` }),
+       " and are not shown. They appear here once analysed; the analysis runs every night."];
+  n.hidden = false;
+  n.replaceChildren(h("div", {}, ...text),
+    h("label", { class: "pending-toggle" }, cb, " Also show records not yet analysed by the LLM"));
 }
 
 // ------------------------------------------------------------------ tooltip

@@ -71,6 +71,7 @@ header.top p { margin: 2px 0 0; color: var(--text-2); }
 
 .notice { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
 .notice b { color: var(--text); }
+.notice .pending-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--text); cursor: pointer; }
 
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
 .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
