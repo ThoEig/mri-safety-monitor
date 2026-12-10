@@ -73,14 +73,27 @@ def _val(c):
     return c.get("value")
 
 
+def _tidy(v):
+    """Forgive common copy-paste slips in secrets: NAME=value, quotes, surrounding whitespace."""
+    v = v.strip()
+    v = re.sub(r"^(export\s+)?TURSO_[A-Z_]+\s*=\s*", "", v)
+    return v.strip().strip("'\"").strip()
+
+
 class Turso:
     def __init__(self, url, token):
-        url = url.strip().replace("libsql://", "https://")
+        url, token = _tidy(url), _tidy(token)
+        if token.lower().startswith("bearer"):
+            token = token[6:]
+        token = re.sub(r"\s+", "", token)            # JWTs never contain whitespace
+        if token.count(".") != 2:
+            print("warning: TURSO_AUTH_TOKEN does not look like a JWT (expected 3 dot-separated parts)", file=sys.stderr)
+        url = url.replace("libsql://", "https://")
         if "://" not in url:
             url = "https://" + url          # accept a bare hostname too
         self.url = url.rstrip("/") + "/v2/pipeline"
         self.s = requests.Session()
-        self.s.headers["Authorization"] = f"Bearer {token.strip()}"
+        self.s.headers["Authorization"] = f"Bearer {token}"
 
     def query(self, sql, args=()):
         body = {"requests": [
