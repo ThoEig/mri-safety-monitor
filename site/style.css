@@ -73,7 +73,7 @@ header.top p { margin: 2px 0 0; color: var(--text-2); }
 .notice b { color: var(--text); }
 .notice .pending-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--text); cursor: pointer; }
 
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+.tiles { display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); gap: 12px; margin: 14px 0; }
 .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
 .tile .label { color: var(--text-2); font-size: 13px; }
 .tile .value { font-size: 28px; font-weight: 600; margin-top: 2px; }
@@ -174,3 +174,6 @@ dialog.detail.pub { border-top: 4px solid var(--pub); }
 .linkbox { margin: 10px 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; }
 .linkbox h4 { margin: 0 0 4px; }
 ul.linked { margin: 4px 0; padding-left: 18px; }
+
+.tile .value .pct { font-size: 15px; font-weight: 600; color: var(--text-2); margin-left: 8px; }
+.tile.hero .value .pct { font-size: 20px; }
