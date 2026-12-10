@@ -44,6 +44,8 @@ COLS = [
     "linked_records", "linked_rationale",
 ]
 PUBLICATION = "Scientific Publication"
+# Thomas 2026-12-10: recalls and field safety notices are one category on the dashboard (DB keeps both values)
+RECORD_TYPE_SHOWN = {"Recall": "Recall / FSN", "Field Safety Notice": "Recall / FSN"}
 TEXT_COLS = ["original_text", "llm_rationale"]
 
 # Short display names for the source databases. New sources fall back to their full name.
@@ -275,7 +277,7 @@ def build(rows):
         out.append([
             r["incident_id"],                                    # 0 id
             enc("source", short_source(r["database_name"])),     # 1
-            enc("recordType", r["record_type"]),                 # 2
+            enc("recordType", RECORD_TYPE_SHOWN.get(r["record_type"], r["record_type"])),  # 2
             r["incident_date"] if r["incident_date"] not in EMPTY else None,  # 3 incident date
             ey or ry,                                            # 4 year (event, else reported)
             r["date_reported"],                                  # 5
@@ -306,7 +308,7 @@ def build(rows):
                 "incident_date_source", "country_source", "involved_device_source", "device_class_source", "area_of_use_source",
                 "patient_outcome_source", "field_strength_tesla", "body_region",
                 "llm_model", "llm_analysed_at", "link_verified",
-                "doi", "authors", "journal", "text_basis", "linked_rationale") if r.get(k) not in (None, AWAIT, "Not Stated")}
+                "doi", "authors", "journal", "text_basis", "linked_rationale", "record_type") if r.get(k) not in (None, AWAIT, "Not Stated")}
             | {"manufacturer_source": manu_src})
         texts.append([r.get("original_text"), r["llm_rationale"] if r["llm_rationale"] not in (AWAIT, "n/a") else None, extras])
     return dicts, out, texts

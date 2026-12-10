@@ -11,7 +11,7 @@ const STUDY_ORDER = ["Case Report", "Case Series", "Clinical Study", "Phantom / 
 let pubCode = -1;
 // Linked records (Thomas, 2026-12-10): records that very likely describe the same incident or field action are
 // counted once by default (the best record of each group that passes the filters is kept); a tick box shows all.
-const TYPE_RANK = { "Incident Report": 0, "Field Safety Notice": 1, "Recall": 2, "Scientific Publication": 3 };
+const TYPE_RANK = { "Incident Report": 0, "Recall / FSN": 1, "Field Safety Notice": 1, "Recall": 2, "Scientific Publication": 3 };
 let groupOf = [], idIndex = new Map(), linkedHiddenN = 0;
 const AWAIT = "Awaiting LLM analysis";
 const MUTED = new Set([AWAIT, "No medical device", "Not classified", "Not stated", "Unknown", "No device involved",
@@ -833,7 +833,8 @@ async function openDetail(i) {
     if (r[C.MRAW]) row("Manufacturer as named", r[C.MRAW]);
     row("Device as reported", x && x.reported_device);
     row("Device code", x && x.device_code !== "Not Stated" ? x.device_code : null);
-    row(pub ? "PubMed publication type" : "Source event type", x && x.reported_event_type);
+    row(pub ? "Publication type" : "Source event type", x && x.reported_event_type);
+    if (x && x.record_type && x.record_type !== D.dicts.recordType[r[C.RT]] && !pub) row("Record type in database", x.record_type);
     row("MRI relevance", D.dicts.status[r[C.STAT]]);
     row("Incident class", D.dicts.category[r[C.CAT]]);
     row("Device class", D.dicts.deviceClass[r[C.DCLS]], x && x.device_class_source);
