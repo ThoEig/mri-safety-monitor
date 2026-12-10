@@ -1,0 +1,625 @@
+/* MRI Safety Incident Monitor: static dashboard over data/incidents.json (built nightly by export/export.py). */
+"use strict";
+
+const C = { ID: 0, SRC: 1, RT: 2, IDATE: 3, YEAR: 4, RDATE: 5, CTRY: 6, MANU: 7, MRAW: 8, DEV: 9, STAT: 10,
+  CAT: 11, DCLS: 12, IMPL: 13, HAZ: 14, OUT: 15, TIM: 16, SUM: 17, LINK: 18, DBID: 19 };
+const AWAIT = "Awaiting LLM analysis";
+const MUTED = new Set([AWAIT, "Not classified", "Not stated", "Unknown", "No device involved",
+  "No device involved (scanner only)", "No device (scanner only)"]);
+
+// Hazard identity colours: fixed order from the validated palette, greys for the non-data states.
+const HAZ_ORDER = ["Malfunction", "Heating", "Mechanical (Force/Torque)", "Others", "Not classified", AWAIT];
+const HAZ_COLOR = { "Malfunction": "var(--s1)", "Heating": "var(--s2)", "Mechanical (Force/Torque)": "var(--s3)",
+  "Others": "var(--s4)", "Not classified": "var(--muted-1)", [AWAIT]: "var(--muted-2)" };
+const OUTCOME_ORDER = ["Fatal", "Irreversible Harm", "Reversible Harm", "Minor Reversible Harm", "No Harm", "Unknown", AWAIT];
+const IMPLANT_ORDER = ["Implant", "Non-implant", "No device involved", AWAIT];
+const STATUS_ORDER = ["MRI-related", AWAIT, "Not MRI-related"];
+
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) { /* old browser */ }
+function countryName(code) {
+  if (!/^[A-Z]{2}$/.test(code)) return code;
+  if (code === "XK") return "Kosovo";
+  try { return (regionNames && regionNames.of(code)) || code; } catch (e) { return code; }
+}
+
+// Filter dimensions (multi-selects). Order here = order in the filter row.
+const DIMS = [
+  { key: "status", label: "MRI relevance", col: C.STAT, dict: "status", order: STATUS_ORDER },
+  { key: "source", label: "Source", col: C.SRC, dict: "source" },
+  { key: "type", label: "Record type", col: C.RT, dict: "recordType" },
+  { key: "country", label: "Country", col: C.CTRY, dict: "country", fmt: countryName, search: true },
+  { key: "manufacturer", label: "Manufacturer", col: C.MANU, dict: "manufacturer", search: true },
+  { key: "implant", label: "Implant", col: C.IMPL, dict: "implant", order: IMPLANT_ORDER },
+  { key: "hazard", label: "Category", col: C.HAZ, dict: "hazard", order: HAZ_ORDER },
+  { key: "outcome", label: "Outcome", col: C.OUT, dict: "outcome", order: OUTCOME_ORDER },
+];
+const DIM = Object.fromEntries(DIMS.map(d => [d.key, d]));
+
+let D = null;              // loaded dataset
+let hay = [];              // lowercase search text per row
+const state = { sel: {}, q: "", y0: null, y1: null, sort: "date", dir: -1, page: 0 };
+let matched = [];          // indices of rows passing every filter
+let dimCounts = {};        // dim key -> counts per code, with every filter except that dim
+const shardCache = new Map();
+
+// ------------------------------------------------------------------ helpers
+const SVGNS = "http://www.w3.org/2000/svg";
+function h(tag, attrs, ...kids) {
+  const el = tag.startsWith("svg:") ? document.createElementNS(SVGNS, tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "text") el.textContent = v;
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const fmt = n => n.toLocaleString("en-US");
+const pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : "0%";
+function compact(n) { return n >= 10000 ? `${Math.round(n / 1000)}K` : fmt(n); }
+function niceStep(max, target = 4) {
+  const raw = max / target, p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (raw <= m * p) return m * p;
+  return 10 * p;
+}
+function label(dim, code) { const v = D.dicts[dim.dict][code]; return dim.fmt ? dim.fmt(v) : v; }
+function codeOf(dict, value) { return D.dicts[dict].indexOf(value); }
+
+// ------------------------------------------------------------------ load
+async function load() {
+  const res = await fetch("data/incidents.json", { cache: "no-cache" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  D = await res.json();
+  hay = D.rows.map(r => [r[C.ID], r[C.DEV], r[C.MRAW], D.dicts.manufacturer[r[C.MANU]], r[C.SUM], r[C.DBID]]
+    .filter(Boolean).join(" \u0001 ").toLowerCase());
+  const exported = new Date(D.exported);
+  document.getElementById("asof").textContent =
+    `${fmt(D.rows.length)} records from ${D.dicts.source.length} regulator databases · data updated ${exported.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+  document.getElementById("footMeta").textContent = `Data export: ${D.exported}.`;
+  for (const d of DIMS) state.sel[d.key] = new Set();
+  readHash(true);
+  buildFilters();
+  buildLayout();
+  update();
+  const id = new URLSearchParams(location.hash.slice(1)).get("id");
+  if (id) { const i = D.rows.findIndex(r => r[C.ID] === id); if (i >= 0) openDetail(i); }
+}
+
+// ------------------------------------------------------------------ URL state
+function writeHash() {
+  const p = new URLSearchParams();
+  if (state.q) p.set("q", state.q);
+  if (state.y0) p.set("from", state.y0);
+  if (state.y1) p.set("to", state.y1);
+  for (const d of DIMS) {
+    const s = state.sel[d.key];
+    if (d.key === "status" && isDefaultStatus(s)) continue;
+    if (d.key === "status" && s.size === 0) { p.set("status", "all"); continue; }
+    if (s.size) p.set(d.key, [...s].map(c => D.dicts[d.dict][c]).join("|"));
+  }
+  const id = new URLSearchParams(location.hash.slice(1)).get("id");
+  if (id) p.set("id", id);
+  history.replaceState(null, "", p.toString() ? `#${p}` : location.pathname + location.search);
+}
+function defaultStatus() {
+  return new Set(["MRI-related", AWAIT].map(v => codeOf("status", v)).filter(c => c >= 0));
+}
+function isDefaultStatus(s) { const d = defaultStatus(); return s.size === d.size && [...d].every(c => s.has(c)); }
+function readHash(initial) {
+  const p = new URLSearchParams(location.hash.slice(1));
+  state.q = p.get("q") || "";
+  state.y0 = +p.get("from") || null;
+  state.y1 = +p.get("to") || null;
+  for (const d of DIMS) {
+    const v = p.get(d.key);
+    state.sel[d.key] = new Set();
+    if (d.key === "status" && !v) { state.sel.status = defaultStatus(); continue; }
+    if (!v || v === "all") continue;
+    for (const name of v.split("|")) { const c = codeOf(d.dict, name); if (c >= 0) state.sel[d.key].add(c); }
+  }
+  if (initial) document.getElementById("q").value = state.q;
+}
+
+// ------------------------------------------------------------------ filtering
+function compute() {
+  const rows = D.rows, q = state.q.trim().toLowerCase(), terms = q ? q.split(/\s+/) : [];
+  const active = DIMS.filter(d => state.sel[d.key].size);
+  dimCounts = Object.fromEntries(DIMS.map(d => [d.key, new Array(D.dicts[d.dict].length).fill(0)]));
+  matched = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (state.y0 || state.y1) {
+      const y = r[C.YEAR];
+      if (!y || (state.y0 && y < state.y0) || (state.y1 && y > state.y1)) continue;
+    }
+    if (terms.length) { const s = hay[i]; if (!terms.every(t => s.includes(t))) continue; }
+    let fails = 0, failed = null;
+    for (const d of active) {
+      if (!state.sel[d.key].has(r[d.col])) { fails++; failed = d; if (fails > 1) break; }
+    }
+    if (fails === 0) {
+      matched.push(i);
+      for (const d of DIMS) dimCounts[d.key][r[d.col]]++;
+    } else if (fails === 1) {
+      dimCounts[failed.key][r[failed.col]]++;
+    }
+  }
+}
+
+function sortMatched() {
+  const rows = D.rows, dir = state.dir;
+  const key = {
+    date: r => r[C.IDATE] || r[C.RDATE] || "",
+    source: r => D.dicts.source[r[C.SRC]],
+    country: r => countryName(D.dicts.country[r[C.CTRY]]),
+    outcome: r => { const i = OUTCOME_ORDER.indexOf(D.dicts.outcome[r[C.OUT]]); return i < 0 ? 99 : i; },
+  }[state.sort];
+  matched.sort((a, b) => {
+    const ka = key(rows[a]), kb = key(rows[b]);
+    return ka < kb ? -dir : ka > kb ? dir : a - b;
+  });
+}
+
+// ------------------------------------------------------------------ filter UI
+const msEls = {};
+function buildFilters() {
+  const bar = document.getElementById("filters"), reset = document.getElementById("reset");
+  // years
+  const years = D.rows.map(r => r[C.YEAR]).filter(Boolean);
+  const ymin = Math.min(...years), ymax = Math.max(...years);
+  const mk = (id, lab, cur) => {
+    const s = h("select", { id, "aria-label": lab });
+    s.append(h("option", { value: "", text: lab === "From year" ? "From" : "To" }));
+    for (let y = ymin; y <= ymax; y++) s.append(h("option", { value: y, text: y }));
+    s.value = cur || "";
+    s.addEventListener("change", () => { state[id] = +s.value || null; state.page = 0; update(); });
+    return s;
+  };
+  const yb = document.getElementById("years");
+  yb.append("Year", mk("y0", "From year", state.y0), "–", mk("y1", "To year", state.y1));
+
+  for (const d of DIMS) {
+    const det = h("details", { class: "ms" });
+    const sum = h("summary", {});
+    const panel = h("div", { class: "panel" });
+    det.append(sum, panel);
+    det.addEventListener("toggle", () => {
+      if (det.open) { for (const o of Object.values(msEls)) if (o.det !== det) o.det.open = false; renderPanel(d); }
+    });
+    bar.insertBefore(det, reset);
+    msEls[d.key] = { det, sum, panel, filter: "" };
+  }
+  document.addEventListener("click", e => {
+    for (const o of Object.values(msEls)) if (o.det.open && !o.det.contains(e.target)) o.det.open = false;
+  });
+  let t;
+  document.getElementById("q").addEventListener("input", e => {
+    clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.page = 0; update(); }, 200);
+  });
+  reset.addEventListener("click", () => {
+    state.q = ""; state.y0 = state.y1 = null; state.page = 0;
+    document.getElementById("q").value = ""; document.getElementById("y0").value = ""; document.getElementById("y1").value = "";
+    for (const d of DIMS) state.sel[d.key] = d.key === "status" ? defaultStatus() : new Set();
+    update();
+  });
+}
+
+function dimCodes(d) {
+  const n = D.dicts[d.dict].length, codes = [...Array(n).keys()];
+  if (d.order) return codes.sort((a, b) => idx(d.order, D.dicts[d.dict][a]) - idx(d.order, D.dicts[d.dict][b]));
+  const cnt = dimCounts[d.key];
+  return codes.sort((a, b) => (MUTED.has(D.dicts[d.dict][a]) - MUTED.has(D.dicts[d.dict][b])) || cnt[b] - cnt[a]
+    || label(d, a).localeCompare(label(d, b)));
+}
+function idx(arr, v) { const i = arr.indexOf(v); return i < 0 ? arr.length : i; }
+
+function renderPanel(d) {
+  const o = msEls[d.key], panel = o.panel, sel = state.sel[d.key], cnt = dimCounts[d.key];
+  panel.replaceChildren();
+  if (d.search) {
+    const inp = h("input", { type: "search", placeholder: `Find ${d.label.toLowerCase()}`, value: o.filter });
+    inp.addEventListener("input", () => { o.filter = inp.value; renderOptions(d, list); });
+    panel.append(inp);
+    setTimeout(() => inp.focus(), 0);
+  }
+  panel.append(h("div", { class: "actions" },
+    h("button", { type: "button", text: "Clear", onclick: () => { sel.clear(); state.page = 0; update(); renderPanel(d); } }),
+    h("span", { text: sel.size ? `${sel.size} selected` : "All" })));
+  const list = h("div", {});
+  panel.append(list);
+  renderOptions(d, list);
+}
+function renderOptions(d, list) {
+  const o = msEls[d.key], sel = state.sel[d.key], cnt = dimCounts[d.key], f = o.filter.toLowerCase();
+  list.replaceChildren();
+  let shown = 0;
+  for (const c of dimCodes(d)) {
+    const name = label(d, c);
+    if (f && !name.toLowerCase().includes(f)) continue;
+    if (!sel.has(c) && cnt[c] === 0 && d.search && !f) continue;   // long lists: hide empty options
+    if (++shown > 300) break;
+    const cb = h("input", { type: "checkbox" });
+    cb.checked = sel.has(c);
+    cb.addEventListener("change", () => { cb.checked ? sel.add(c) : sel.delete(c); state.page = 0; update(); });
+    list.append(h("label", { class: cnt[c] ? "" : "zero" }, cb, h("span", { text: name }), h("span", { class: "n", text: fmt(cnt[c]) })));
+  }
+  if (!shown) list.append(h("div", { class: "hint", text: "No matches" }));
+}
+function renderSummaries() {
+  for (const d of DIMS) {
+    const o = msEls[d.key], sel = state.sel[d.key];
+    let txt;
+    if (d.key === "status" && isDefaultStatus(sel)) txt = "MRI-related + awaiting";
+    else if (!sel.size) txt = "All";
+    else if (sel.size === 1) txt = label(d, [...sel][0]);
+    else txt = `${sel.size} selected`;
+    o.sum.textContent = `${d.label}: ${txt}`;
+    o.det.classList.toggle("active", sel.size > 0 && !(d.key === "status" && isDefaultStatus(sel)));
+    if (o.det.open) { const list = o.panel.lastChild; if (list) renderOptions(d, list); }
+  }
+}
+function toggleSel(dimKey, code, only) {
+  const s = state.sel[dimKey];
+  if (only) { const was = s.size === 1 && s.has(code); s.clear(); if (!was) s.add(code); }
+  else s.has(code) ? s.delete(code) : s.add(code);
+  state.page = 0;
+  update();
+}
+
+// ------------------------------------------------------------------ layout
+const cards = {};
+function buildLayout() {
+  const main = document.getElementById("main");
+  main.replaceChildren();
+  main.append(h("div", { class: "notice", id: "notice", hidden: true }));
+  main.append(h("div", { class: "tiles", id: "tiles" }));
+  const grid = h("div", { class: "grid" });
+  main.append(grid);
+  const add = (key, title, hint, wide) => {
+    const body = h("div", { class: "body" });
+    const tog = h("button", { class: "toggle", type: "button", text: "Table" });
+    const card = h("section", { class: `card${wide ? " wide" : ""}`, "aria-label": title },
+      h("div", { class: "card-head" }, h("h2", { text: title }), tog), h("p", { class: "hint", text: hint }), body);
+    cards[key] = { card, body, table: false, tog };
+    tog.addEventListener("click", () => { cards[key].table = !cards[key].table; tog.textContent = cards[key].table ? "Chart" : "Table"; renderCharts(); });
+    grid.append(card);
+  };
+  add("years", "Records per year, by category", "Year of the event (else the year reported). Click a legend entry to filter by category.", true);
+  add("implant", "Implant vs non-implant", "Device involved in the MRI event. Click a bar to filter.");
+  add("hazard", "Category", "What happened to or with the device. Click a bar to filter.");
+  add("outcome", "Patient outcome", "As stated or inferred from the report text.");
+  add("source", "Source database", "Field safety notices and incident reports by regulator.");
+  add("country", "Top countries", "Country where the event happened, or of the reporter.");
+  add("manufacturer", "Top manufacturers", "Maker of the involved device (never the MRI scanner).");
+  const list = h("section", { class: "card wide list", id: "list", "aria-label": "Incident list" });
+  main.append(list);
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 150); });
+}
+
+function update() {
+  compute();
+  sortMatched();
+  renderSummaries();
+  renderNotice();
+  renderTiles();
+  renderCharts();
+  renderList();
+  writeHash();
+}
+
+function renderNotice() {
+  const el = document.getElementById("notice");
+  const aw = codeOf("status", AWAIT);
+  const n = matched.reduce((s, i) => s + (D.rows[i][C.STAT] === aw), 0);
+  el.hidden = !n;
+  if (!n) return;
+  el.replaceChildren(h("b", { text: `${fmt(n)} of ${fmt(matched.length)} records (${pct(n, matched.length)}) are awaiting LLM analysis. ` }),
+    "They are keyword matches whose MRI relevance, device class, category and outcome are not known yet. The nightly analysis works through this backlog, so the charts fill in over the coming weeks. Use “MRI relevance” to show only analysed records.");
+}
+
+function renderTiles() {
+  const rows = D.rows, st = D.dicts.status, out = D.dicts.outcome;
+  let yes = 0, aw = 0, serious = 0, analysed = 0;
+  for (const i of matched) {
+    const s = st[rows[i][C.STAT]], o = out[rows[i][C.OUT]];
+    if (s === "MRI-related") yes++;
+    else if (s === AWAIT) aw++;
+    if (o === "Fatal" || o === "Irreversible Harm") serious++;
+    if (o !== AWAIT) analysed++;
+  }
+  const tile = (lab, val, sub, hero) => h("div", { class: `tile${hero ? " hero" : ""}` },
+    h("div", { class: "label", text: lab }), h("div", { class: "value", text: fmt(val) }), sub ? h("div", { class: "sub", text: sub }) : null);
+  document.getElementById("tiles").replaceChildren(
+    tile("Records shown", matched.length, `of ${fmt(rows.length)} in the database`, true),
+    tile("Confirmed MRI-related", yes, `${pct(yes, matched.length)} of records shown`),
+    tile("Awaiting LLM analysis", aw, `${pct(aw, matched.length)} of records shown`),
+    tile("Fatal or irreversible harm", serious, `${pct(serious, analysed)} of analysed records`));
+}
+
+// ------------------------------------------------------------------ tooltip
+const tip = () => document.getElementById("tip");
+function showTip(e, title, rows) {
+  const t = tip();
+  t.replaceChildren(h("div", { class: "t", text: title }),
+    ...rows.map(([color, val, name]) => h("div", { class: "r" },
+      color ? h("span", { class: "k", style: `background:${color}` }) : null, h("b", { text: val }), h("span", { text: name }))));
+  t.style.display = "block";
+  let x, y;
+  if (e.clientX != null && e.type !== "focus") { x = e.clientX; y = e.clientY; }
+  else { const b = e.target.getBoundingClientRect(); x = b.right; y = b.top; }
+  const w = t.offsetWidth, ht = t.offsetHeight;
+  t.style.left = `${Math.min(x + 14, innerWidth - w - 8)}px`;
+  t.style.top = `${Math.max(8, Math.min(y - ht - 10, innerHeight - ht - 8))}px`;
+}
+function hideTip() { tip().style.display = "none"; }
+
+// ------------------------------------------------------------------ charts
+function renderCharts() {
+  if (!D) return;
+  renderYears();
+  const dims = { implant: "implant", hazard: "hazard", outcome: "outcome", source: "source", country: "country", manufacturer: "manufacturer" };
+  for (const [card, dk] of Object.entries(dims)) {
+    const d = DIM[dk], cnt = dimCounts[dk];
+    let codes = dimCodes(d).filter(c => cnt[c] > 0 || state.sel[dk].has(c));
+    let other = 0;
+    const top = card === "country" || card === "manufacturer" ? 12 : 99;
+    if (codes.length > top) { for (const c of codes.slice(top)) other += cnt[c]; codes = codes.slice(0, top); }
+    const items = codes.map(c => ({ code: c, name: label(d, c), value: cnt[c],
+      color: dk === "hazard" ? HAZ_COLOR[D.dicts.hazard[c]] : (D.dicts[d.dict][c] === AWAIT ? "var(--muted-2)" : MUTED.has(D.dicts[d.dict][c]) ? "var(--muted-1)" : "var(--s1)") }));
+    if (other) items.push({ code: null, name: `Other ${dk === "country" ? "countries" : "manufacturers"}`, value: other, color: "var(--muted-1)" });
+    const c = cards[card];
+    if (c.table) c.body.replaceChildren(itemsTable(d.label, items));
+    else c.body.replaceChildren(barChart(c.body.clientWidth || 500, items, dk, card === "implant" ? implantSplit : null));
+  }
+}
+
+function implantSplit(item) {
+  // tooltip detail: active / non-active split of the implant groups
+  const name = item.name, dc = D.dicts.deviceClass, counts = {};
+  const im = codeOf("implant", name);
+  for (const i of matched) if (D.rows[i][C.IMPL] === im) { const k = dc[D.rows[i][C.DCLS]]; counts[k] = (counts[k] || 0) + 1; }
+  // the bars use counts without the implant filter; recompute the split on the same basis when that filter is set
+  return Object.entries(counts).filter(([k]) => k !== name).map(([k, v]) => [null, fmt(v), k]);
+}
+
+function itemsTable(head, items, extraCols) {
+  const tb = h("tbody", {}, items.map(it => h("tr", {}, h("td", { text: it.name }), h("td", { class: "num", text: fmt(it.value) }))));
+  return h("table", { class: "chart-table" }, h("thead", {}, h("tr", {}, h("th", { text: head }), h("th", { class: "num", text: "Records" }))), tb);
+}
+
+function barChart(width, items, dimKey, extraTip) {
+  const rowH = 28, barH = 14, labW = Math.min(220, Math.max(110, width * 0.38)), valW = 56;
+  const plotW = Math.max(60, width - labW - valW);
+  const max = Math.max(1, ...items.map(i => i.value));
+  const H = items.length * rowH + 4;
+  const svg = h("svg:svg", { width, height: H, viewBox: `0 0 ${width} ${H}`, role: "img", "aria-label": items.map(i => `${i.name}: ${i.value}`).join("; ") });
+  const sel = state.sel[dimKey], anySel = sel && sel.size > 0;
+  svg.append(h("svg:line", { class: "base", x1: labW, x2: labW, y1: 0, y2: H }));
+  items.forEach((it, k) => {
+    const y = k * rowH, w = Math.max(it.value ? 2 : 0, plotW * it.value / max), by = y + (rowH - barH) / 2;
+    const isSel = it.code != null && sel.has(it.code);
+    const g = h("svg:g", { class: `row${isSel ? " sel" : ""}`, opacity: anySel && !isSel ? 0.45 : 1 });
+    let name = it.name, maxChars = Math.floor((labW - 10) / 6.6);
+    if (name.length > maxChars) name = name.slice(0, maxChars - 1) + "…";
+    g.append(h("svg:text", { class: "lbl", x: labW - 8, y: y + rowH / 2 + 4, "text-anchor": "end" }, h("svg:title", { text: it.name }), name));
+    const r = Math.min(4, w);
+    if (w > 0) g.append(h("svg:path", { class: "bar", style: `fill:${it.color}`,
+      d: `M${labW},${by}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${barH - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - r}z` }));
+    g.append(h("svg:text", { x: labW + w + 6, y: y + rowH / 2 + 4, text: compact(it.value) }));
+    const hit = h("svg:rect", { class: "hit", x: 0, y, width, height: rowH, tabindex: it.code != null ? 0 : null, role: it.code != null ? "button" : null,
+      "aria-label": `${it.name}: ${fmt(it.value)} records${it.code != null ? ". Press to filter" : ""}` });
+    const tipRows = () => [[it.color, fmt(it.value), "records"], ...(extraTip ? extraTip(it) : [])];
+    hit.addEventListener("pointermove", e => showTip(e, it.name, tipRows()));
+    hit.addEventListener("focus", e => showTip(e, it.name, tipRows()));
+    hit.addEventListener("pointerleave", hideTip);
+    hit.addEventListener("blur", hideTip);
+    if (it.code != null) {
+      if (dimKey === "hazard" || dimKey === "implant" || dimKey === "outcome") hit.style.cursor = "pointer";
+      hit.addEventListener("click", e => { hideTip(); toggleSel(dimKey, it.code, !(e.ctrlKey || e.metaKey || e.shiftKey)); });
+      hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSel(dimKey, it.code, true); } });
+    }
+    g.append(hit);
+    svg.append(g);
+  });
+  return svg;
+}
+
+function renderYears() {
+  const c = cards.years, rows = D.rows, hz = D.dicts.hazard;
+  const by = new Map();
+  let undated = 0;
+  for (const i of matched) {
+    const y = rows[i][C.YEAR];
+    if (!y) { undated++; continue; }
+    if (!by.has(y)) by.set(y, {});
+    const o = by.get(y), k = hz[rows[i][C.HAZ]];
+    o[k] = (o[k] || 0) + 1;
+  }
+  const series = HAZ_ORDER.filter(s => [...by.values()].some(o => o[s]));
+  const ys = [...by.keys()];
+  const y0 = state.y0 || (ys.length ? Math.min(...ys) : 2000), y1 = state.y1 || (ys.length ? Math.max(...ys) : 2026);
+  const years = []; for (let y = y0; y <= y1; y++) years.push(y);
+  const legend = h("div", { class: "legend" }, series.map(s => {
+    const code = codeOf("hazard", s), sel = state.sel.hazard, off = sel.size && !sel.has(code);
+    return h("button", { type: "button", class: off ? "off" : "", "aria-pressed": sel.has(code) ? "true" : "false",
+      onclick: e => toggleSel("hazard", code, !(e.ctrlKey || e.metaKey || e.shiftKey)) },
+      h("span", { class: "sw", style: `background:${HAZ_COLOR[s]}` }), s);
+  }));
+  const note = undated ? h("p", { class: "hint", text: `${fmt(undated)} records without a usable date are not shown in this chart.` }) : null;
+  if (c.table) {
+    const thead = h("tr", {}, h("th", { text: "Year" }), series.map(s => h("th", { class: "num", text: s })), h("th", { class: "num", text: "Total" }));
+    const body = years.map(y => { const o = by.get(y) || {}; const tot = series.reduce((a, s) => a + (o[s] || 0), 0);
+      return h("tr", {}, h("td", { text: y }), series.map(s => h("td", { class: "num", text: fmt(o[s] || 0) })), h("td", { class: "num", text: fmt(tot) })); });
+    c.body.replaceChildren(...[legend, h("div", { style: "max-height:420px;overflow:auto" }, h("table", { class: "chart-table" }, h("thead", {}, thead), h("tbody", {}, body))), note].filter(Boolean));
+    return;
+  }
+  const W = c.body.clientWidth || 900, H = 260, padL = 48, padR = 8, padT = 10, padB = 24;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const totals = years.map(y => { const o = by.get(y) || {}; return series.reduce((a, s) => a + (o[s] || 0), 0); });
+  const max = Math.max(1, ...totals), step = niceStep(max), top = Math.ceil(max / step) * step;
+  const band = plotW / Math.max(1, years.length), bw = Math.max(2, Math.min(24, band * 0.72));
+  const svg = h("svg:svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `Records per year from ${y0} to ${y1}; peak ${fmt(max)}. Use the Table button for values.` });
+  for (let v = 0; v <= top + 1e-9; v += step) {
+    const y = padT + plotH - plotH * v / top;
+    svg.append(h("svg:line", { class: v === 0 ? "base" : "grid", x1: padL, x2: W - padR, y1: y, y2: y }));
+    svg.append(h("svg:text", { x: padL - 6, y: y + 4, "text-anchor": "end", text: compact(v) }));
+  }
+  const labelEvery = [1, 2, 5, 10, 20].find(n => band * n >= 34) || 20;
+  years.forEach((yr, k) => {
+    const cx = padL + band * k + band / 2, o = by.get(yr) || {};
+    if (yr % labelEvery === 0)
+      svg.append(h("svg:text", { x: cx, y: H - 6, "text-anchor": "middle", text: yr }));
+    let acc = 0;
+    const visible = series.filter(s => o[s]);
+    visible.forEach((s, si) => {
+      const v = o[s], y = padT + plotH - plotH * (acc + v) / top, hgt = plotH * v / top;
+      acc += v;
+      const isTop = si === visible.length - 1, gap = si > 0 ? 2 : 0;   // 2px surface gap between segments
+      const hh = Math.max(0.5, hgt - gap);
+      const x = cx - bw / 2, r = isTop ? Math.min(4, hh, bw / 2) : 0;
+      svg.append(h("svg:path", { style: `fill:${HAZ_COLOR[s]}`,
+        d: `M${x},${y + hh}v${-(hh - r)}a${r},${r} 0 0 1 ${r},${-r}h${bw - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${hh - r}z` }));
+    });
+    const hit = h("svg:rect", { class: "hit", x: padL + band * k, y: padT, width: band, height: plotH, tabindex: 0,
+      "aria-label": `${yr}: ${fmt(totals[k])} records` });
+    const tipRows = () => [...series.slice().reverse().filter(s => o[s]).map(s => [HAZ_COLOR[s], fmt(o[s]), s]), [null, fmt(totals[k]), "total"]];
+    const cross = h("svg:line", { class: "base", x1: cx, x2: cx, y1: padT, y2: padT + plotH, opacity: 0 });
+    svg.append(cross);
+    hit.addEventListener("pointermove", e => { cross.setAttribute("opacity", 1); showTip(e, String(yr), tipRows()); });
+    hit.addEventListener("focus", e => { cross.setAttribute("opacity", 1); showTip(e, String(yr), tipRows()); });
+    const off = () => { cross.setAttribute("opacity", 0); hideTip(); };
+    hit.addEventListener("pointerleave", off); hit.addEventListener("blur", off);
+    svg.append(hit);
+  });
+  c.body.replaceChildren(...[legend, svg, note].filter(Boolean));
+}
+
+// ------------------------------------------------------------------ list
+const PAGE = 25;
+function renderList() {
+  const el = document.getElementById("list"), rows = D.rows, pages = Math.max(1, Math.ceil(matched.length / PAGE));
+  state.page = Math.min(state.page, pages - 1);
+  const sortBtn = (key, text) => h("button", { type: "button", onclick: () => {
+    if (state.sort === key) state.dir = -state.dir; else { state.sort = key; state.dir = key === "date" ? -1 : 1; }
+    state.page = 0; sortMatched(); renderList();
+  } }, text + (state.sort === key ? (state.dir < 0 ? " ↓" : " ↑") : ""));
+  const head = h("tr", {}, h("th", {}, sortBtn("date", "Date")), h("th", { text: "Device · manufacturer · summary" }),
+    h("th", { class: "col-hide" }, sortBtn("source", "Source")), h("th", { class: "col-hide" }, sortBtn("country", "Country")),
+    h("th", { class: "col-hide", text: "Implant" }), h("th", { text: "Category" }), h("th", { class: "col-hide" }, sortBtn("outcome", "Outcome")));
+  const body = h("tbody", {});
+  for (const i of matched.slice(state.page * PAGE, state.page * PAGE + PAGE)) {
+    const r = rows[i];
+    const pill = (v) => h("span", { class: `pill${v === AWAIT ? " await" : ""}`, text: v === AWAIT ? "Awaiting LLM" : v });
+    const manu = D.dicts.manufacturer[r[C.MANU]];
+    const tr = h("tr", { tabindex: 0, onclick: () => openDetail(i), onkeydown: e => { if (e.key === "Enter") openDetail(i); } },
+      h("td", { class: "date", text: r[C.IDATE] || r[C.RDATE] || "–" }),
+      h("td", {}, h("div", { class: "dev", text: r[C.DEV] || "Device not stated" }),
+        h("div", { class: "man", text: `${manu}${r[C.MRAW] && r[C.MRAW].toLowerCase() !== manu.toLowerCase() && !MUTED.has(manu) ? ` (${r[C.MRAW]})` : ""} · ${D.dicts.recordType[r[C.RT]]}` }),
+        r[C.SUM] ? h("div", { class: "summ", text: r[C.SUM] }) : null),
+      h("td", { class: "col-hide", text: D.dicts.source[r[C.SRC]] }),
+      h("td", { class: "col-hide", text: countryName(D.dicts.country[r[C.CTRY]]) }),
+      h("td", { class: "col-hide" }, pill(D.dicts.implant[r[C.IMPL]])),
+      h("td", {}, pill(D.dicts.hazard[r[C.HAZ]])),
+      h("td", { class: "col-hide" }, pill(D.dicts.outcome[r[C.OUT]])));
+    body.append(tr);
+  }
+  const pager = h("div", { class: "pager" },
+    h("span", { text: matched.length ? `${fmt(state.page * PAGE + 1)}–${fmt(Math.min(matched.length, (state.page + 1) * PAGE))} of ${fmt(matched.length)} records` : "No records match these filters." }),
+    h("span", {},
+      h("button", { type: "button", disabled: state.page === 0 ? "" : null, onclick: () => { state.page--; renderList(); } }, "Previous"), " ",
+      h("button", { type: "button", disabled: state.page >= pages - 1 ? "" : null, onclick: () => { state.page++; renderList(); } }, "Next")));
+  el.replaceChildren(h("div", { class: "card-head" }, h("h2", { text: "Incidents" })),
+    h("p", { class: "hint", text: "Newest first. Click a row for the summary, all fields and the original report." }),
+    h("div", { style: "overflow-x:auto" }, h("table", {}, h("thead", {}, head), body)), pager);
+}
+
+// ------------------------------------------------------------------ detail
+async function shard(n) {
+  if (!shardCache.has(n)) shardCache.set(n, fetch(`data/text/${String(n).padStart(4, "0")}.json`).then(r => r.json()));
+  return shardCache.get(n);
+}
+async function openDetail(i) {
+  const r = D.rows[i], dlg = document.getElementById("detail"), body = document.getElementById("dBody");
+  const src = D.dicts.source[r[C.SRC]], isPmda = /JAMDER/.test(src);
+  document.getElementById("dTitle").textContent = r[C.DEV] || "Device not stated";
+  document.getElementById("dSrc").textContent = `${src} · ${D.dicts.recordType[r[C.RT]]} · ${r[C.DBID] || r[C.ID]}`;
+  const summary = r[C.SUM]
+    ? h("p", { class: "summary", text: r[C.SUM] })
+    : h("p", { class: "summary await", text: D.dicts.status[r[C.STAT]] === AWAIT
+      ? "Awaiting LLM analysis: no summary yet. The original text is below." : "No summary for this record (coded data without text)." });
+  const dl = h("dl", {});
+  const row = (k, v, flag) => { if (v == null || v === "" || v === "n/a" || v === "Not stated" && !flag) return;
+    if (flag === "n/a") flag = null; dl.append(h("dt", { text: k }), h("dd", {}, String(v), flag ? h("span", { class: "srcflag", text: flag }) : null)); };
+  const links = h("div", {});
+  if (r[C.LINK]) {
+    links.append(h("a", { class: "btn", href: r[C.LINK], target: "_blank", rel: "noopener noreferrer", text: "Open original report ↗" }));
+    if (isPmda) links.append(h("p", { class: "hint", text: "PMDA has no page per case; the link opens the JAMDER search. Use the fiscal year and device name to find it." }));
+  }
+  const pre = h("pre", { text: "Loading original text…" });
+  const rat = h("div", {});
+  body.replaceChildren(summary, links, dl, rat, h("h4", { text: "Original report text (unchanged)" }), pre,
+    h("p", { class: "cite", text: isPmda
+      ? "Source: PMDA JAMDER, medical device malfunction report database of the Pharmaceuticals and Medical Devices Agency (Japan)."
+      : `Source: ${src}. Classifications are automated (LLM) and may be wrong; the original report is the reference.` }));
+  const fill = (x) => {
+    row("Event date", r[C.IDATE], x && x.incident_date_source);
+    row("Date reported", r[C.RDATE]);
+    row("Country", countryName(D.dicts.country[r[C.CTRY]]), x && x.country_source);
+    row("Manufacturer (involved device)", D.dicts.manufacturer[r[C.MANU]], x && x.manufacturer_source);
+    if (r[C.MRAW]) row("Manufacturer as named", r[C.MRAW]);
+    row("Device as reported", x && x.reported_device);
+    row("Device code", x && x.device_code !== "Not Stated" ? x.device_code : null);
+    row("Source event type", x && x.reported_event_type);
+    row("MRI relevance", D.dicts.status[r[C.STAT]]);
+    row("Incident class", D.dicts.category[r[C.CAT]]);
+    row("Device class", D.dicts.deviceClass[r[C.DCLS]]);
+    row("Category", D.dicts.hazard[r[C.HAZ]]);
+    row("Patient outcome", D.dicts.outcome[r[C.OUT]], x && x.patient_outcome_source);
+    row("Timing", D.dicts.timing[r[C.TIM]]);
+    if (x) { row("Field strength", x.field_strength_tesla !== "Not Stated" ? x.field_strength_tesla : null); row("Body region", x.body_region !== "Not Stated" ? x.body_region : null);
+      row("Database", x.database_name); row("Analysed by", x.llm_model ? `${x.llm_model}${x.llm_analysed_at ? `, ${x.llm_analysed_at.slice(0, 10)}` : ""}` : null); }
+    row("Record ID", r[C.ID]);
+  };
+  const p = new URLSearchParams(location.hash.slice(1)); p.set("id", r[C.ID]); history.replaceState(null, "", `#${p}`);
+  if (!dlg.open) dlg.showModal();
+  try {
+    const s = await shard(Math.floor(i / D.shard));
+    const [text, rationale, extras] = s[i % D.shard] || [];
+    fill(extras || {});
+    if (rationale) rat.replaceChildren(h("h4", { text: "Why the LLM classified it this way" }), h("p", { text: rationale }));
+    pre.textContent = text || "No original text stored for this record (coded data or scanned letter).";
+  } catch (e) {
+    fill(null);
+    pre.textContent = "Could not load the original text.";
+  }
+}
+function closeDetail() {
+  document.getElementById("detail").close();
+}
+
+// ------------------------------------------------------------------ theme
+function initTheme() {
+  const btn = document.getElementById("themeBtn"), modes = ["auto", "light", "dark"];
+  let m = localStorage.getItem("theme") || "auto";
+  const apply = () => {
+    if (m === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", m);
+    btn.textContent = `Theme: ${m}`;
+  };
+  btn.addEventListener("click", () => { m = modes[(modes.indexOf(m) + 1) % 3]; localStorage.setItem("theme", m); apply(); });
+  apply();
+}
+
+document.getElementById("dClose").addEventListener("click", closeDetail);
+document.getElementById("detail").addEventListener("close", () => {
+  const p = new URLSearchParams(location.hash.slice(1)); p.delete("id");
+  history.replaceState(null, "", p.toString() ? `#${p}` : location.pathname + location.search);
+});
+document.getElementById("detail").addEventListener("click", e => { if (e.target.id === "detail") closeDetail(); });
+initTheme();
+load().catch(err => {
+  document.getElementById("loading").textContent = `Could not load the data (${err.message}).`;
+});

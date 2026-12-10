@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRI Safety Incident Monitor</title>
+<meta name="description" content="MRI-related medical device incidents, field safety notices and recalls from FDA MAUDE and other regulator databases.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>MRI Safety Incident Monitor</h1>
+      <p id="asof">Loading data…</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch colour theme">Theme: auto</button>
+  </header>
+
+  <div class="filters" id="filters" role="search" aria-label="Filters">
+    <input type="search" id="q" placeholder="Search device, manufacturer, summary, ID" aria-label="Search">
+    <div class="years" id="years"></div>
+    <!-- multi-selects are inserted here by app.js -->
+    <button class="reset" id="reset" type="button">Reset filters</button>
+  </div>
+
+  <main id="main">
+    <div class="loading" id="loading">Loading incidents…</div>
+  </main>
+
+  <footer>
+    <p><b>Sources.</b> FDA MAUDE (via openFDA), UK MHRA Field Safety Notices, Swissmedic FSCA list, BfArM, IGJ, ANSM, HPRA, Brazil ANVISA (Notivisa open data), Health Canada Medical Device Incidents, and <b>PMDA JAMDER</b> (Pharmaceuticals and Medical Devices Agency, Japan, medical device malfunction report database). Each record links to the original publication.</p>
+    <p><b>How to read this.</b> Records are found by keyword search, then classified by a large language model (MRI relevance, device involved, implant class, hazard type, outcome). Classifications are automated and can be wrong; the original report is the reference. Records marked “Awaiting LLM analysis” are keyword matches not yet reviewed, so some are not MRI incidents. Regulator reports are not proof that a device caused an event, and counts depend on reporting habits; they are not incidence rates.</p>
+    <p id="footMeta"></p>
+  </footer>
+</div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<dialog class="detail" id="detail" aria-labelledby="dTitle">
+  <div class="dh">
+    <div><h3 id="dTitle"></h3><div class="src" id="dSrc"></div></div>
+    <button class="close" id="dClose" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="db" id="dBody"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
