@@ -75,9 +75,12 @@ def _val(c):
 
 class Turso:
     def __init__(self, url, token):
-        self.url = url.replace("libsql://", "https://").rstrip("/") + "/v2/pipeline"
+        url = url.strip().replace("libsql://", "https://")
+        if "://" not in url:
+            url = "https://" + url          # accept a bare hostname too
+        self.url = url.rstrip("/") + "/v2/pipeline"
         self.s = requests.Session()
-        self.s.headers["Authorization"] = f"Bearer {token}"
+        self.s.headers["Authorization"] = f"Bearer {token.strip()}"
 
     def query(self, sql, args=()):
         body = {"requests": [
