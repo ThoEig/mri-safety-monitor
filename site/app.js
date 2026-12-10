@@ -12,7 +12,14 @@ const HAZ_ORDER = ["Malfunction", "Heating", "Mechanical (Force/Torque)", "Other
 const HAZ_COLOR = { "Malfunction": "var(--s1)", "Heating": "var(--s2)", "Mechanical (Force/Torque)": "var(--s3)",
   "Others": "var(--s4)", "Not classified": "var(--muted-1)", [AWAIT]: "var(--muted-2)" };
 const OUTCOME_ORDER = ["Fatal", "Irreversible Harm", "Reversible Harm", "Minor Reversible Harm", "No Harm", "Unknown", AWAIT];
-const IMPLANT_ORDER = ["Implant", "Non-implant", "No device involved", AWAIT];
+const DCLASS_ORDER = ["Active Implant", "Non-Active Implant", "Active Non-Implanted", "Non-Active Non-Implanted",
+  "No device (scanner only)", "Not classified", AWAIT];
+// implant = two shades of blue, non-implant = two shades of aqua, so implant vs non-implant still reads at a glance
+const DCLASS_COLOR = { "Active Implant": "var(--s1)", "Non-Active Implant": "var(--s1-light)",
+  "Active Non-Implanted": "var(--s3)", "Non-Active Non-Implanted": "var(--s3-light)" };
+const DCLASS_SHORT = { "Active Implant": "Active implant", "Non-Active Implant": "Non-active implant",
+  "Active Non-Implanted": "Active non-implant", "Non-Active Non-Implanted": "Non-active non-implant",
+  "No device (scanner only)": "No device" };
 const STATUS_ORDER = ["MRI-related", "Not MRI-related"];
 // Records awaiting LLM analysis are not shown in filters, charts or the list (Thomas, 2026-12-10); only their count is.
 // These dimensions come from the source itself, so they also narrow that count.
@@ -34,7 +41,7 @@ const DIMS = [
   { key: "type", label: "Record type", col: C.RT, dict: "recordType" },
   { key: "country", label: "Country", col: C.CTRY, dict: "country", fmt: countryName, search: true },
   { key: "manufacturer", label: "Manufacturer", col: C.MANU, dict: "manufacturer", search: true },
-  { key: "implant", label: "Implant", col: C.IMPL, dict: "implant", order: IMPLANT_ORDER },
+  { key: "deviceClass", label: "Device class", col: C.DCLS, dict: "deviceClass", order: DCLASS_ORDER },
   { key: "hazard", label: "Category", col: C.HAZ, dict: "hazard", order: HAZ_ORDER },
   { key: "outcome", label: "Outcome", col: C.OUT, dict: "outcome", order: OUTCOME_ORDER },
 ];
@@ -345,7 +352,7 @@ function buildLayout() {
     grid.append(card);
   };
   add("years", "Records per year, by category", "", true);
-  add("implant", "Implant vs non-implant", "Device involved in the MRI event. Click a bar to filter.");
+  add("deviceClass", "Device class", "Active / non-active, implant / non-implant (EU MDR definitions). Click a bar to filter.");
   add("hazard", "Category", "What happened to or with the device. Click a bar to filter.");
   add("outcome", "Patient outcome", "As stated or inferred from the report text.");
   add("source", "Source database", "Field safety notices and incident reports by regulator.");
@@ -415,7 +422,7 @@ function hideTip() { tip().style.display = "none"; }
 function renderCharts() {
   if (!D) return;
   renderYears();
-  const dims = { implant: "implant", hazard: "hazard", outcome: "outcome", source: "source", country: "country" };
+  const dims = { deviceClass: "deviceClass", hazard: "hazard", outcome: "outcome", source: "source", country: "country" };
   for (const [card, dk] of Object.entries(dims)) {
     const d = DIM[dk], cnt = dimCounts[dk];
     let codes = dimCodes(d).filter(c => cnt[c] > 0 || state.sel[dk].has(c));
@@ -423,24 +430,15 @@ function renderCharts() {
     const top = card === "country" || card === "manufacturer" ? 12 : 99;
     if (codes.length > top) { for (const c of codes.slice(top)) other += cnt[c]; codes = codes.slice(0, top); }
     const items = codes.map(c => ({ code: c, name: label(d, c), value: cnt[c],
-      color: dk === "hazard" ? HAZ_COLOR[D.dicts.hazard[c]] : (D.dicts[d.dict][c] === AWAIT ? "var(--muted-2)" : MUTED.has(D.dicts[d.dict][c]) ? "var(--muted-1)" : "var(--s1)") }));
+      color: dk === "hazard" ? HAZ_COLOR[D.dicts.hazard[c]] : dk === "deviceClass" && DCLASS_COLOR[D.dicts.deviceClass[c]] ? DCLASS_COLOR[D.dicts.deviceClass[c]] : (D.dicts[d.dict][c] === AWAIT ? "var(--muted-2)" : MUTED.has(D.dicts[d.dict][c]) ? "var(--muted-1)" : "var(--s1)") }));
     if (other) items.push({ code: null, name: `Other ${dk === "country" ? "countries" : "manufacturers"}`, value: other, color: "var(--muted-1)" });
     const c = cards[card];
     const total = items.reduce((a, it) => a + it.value, 0);
     for (const it of items) it.share = total ? 100 * it.value / total : 0;
     const totalLine = h("p", { class: "total", text: `Total: ${fmt(total)} records` });
     if (c.table) c.body.replaceChildren(totalLine, itemsTable(d.label, items));
-    else c.body.replaceChildren(totalLine, barChart(c.body.clientWidth || 500, items, dk, card === "implant" ? implantSplit : null));
+    else c.body.replaceChildren(totalLine, barChart(c.body.clientWidth || 500, items, dk, null));
   }
-}
-
-function implantSplit(item) {
-  // tooltip detail: active / non-active split of the implant groups
-  const name = item.name, dc = D.dicts.deviceClass, counts = {};
-  const im = codeOf("implant", name);
-  for (const i of matched) if (D.rows[i][C.IMPL] === im) { const k = dc[D.rows[i][C.DCLS]]; counts[k] = (counts[k] || 0) + 1; }
-  // the bars use counts without the implant filter; recompute the split on the same basis when that filter is set
-  return Object.entries(counts).filter(([k]) => k !== name).map(([k, v]) => [null, fmt(v), k]);
 }
 
 function shareText(v) { return v > 0 && v < 1 ? "<1%" : `${v.toFixed(v >= 10 || v === 0 ? 0 : 1)}%`; }
@@ -478,7 +476,7 @@ function barChart(width, items, dimKey, extraTip) {
     hit.addEventListener("pointerleave", hideTip);
     hit.addEventListener("blur", hideTip);
     if (it.code != null) {
-      if (dimKey === "hazard" || dimKey === "implant" || dimKey === "outcome") hit.style.cursor = "pointer";
+      if (dimKey === "hazard" || dimKey === "deviceClass" || dimKey === "outcome") hit.style.cursor = "pointer";
       hit.addEventListener("click", e => { hideTip(); toggleSel(dimKey, it.code, !(e.ctrlKey || e.metaKey || e.shiftKey)); });
       hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSel(dimKey, it.code, true); } });
     }
@@ -597,7 +595,7 @@ function renderList() {
   } }, text + (state.sort === key ? (state.dir < 0 ? " ↓" : " ↑") : ""));
   const head = h("tr", {}, h("th", {}, sortBtn("date", "Date")), h("th", { text: "Device · manufacturer · summary" }),
     h("th", { class: "col-hide" }, sortBtn("source", "Source")), h("th", { class: "col-hide" }, sortBtn("country", "Country")),
-    h("th", { class: "col-hide", text: "Implant" }), h("th", { text: "Category" }), h("th", { class: "col-hide" }, sortBtn("outcome", "Outcome")));
+    h("th", { class: "col-hide", text: "Device class" }), h("th", { text: "Category" }), h("th", { class: "col-hide" }, sortBtn("outcome", "Outcome")));
   const body = h("tbody", {});
   for (const i of matched.slice(state.page * PAGE, state.page * PAGE + PAGE)) {
     const r = rows[i];
@@ -610,7 +608,7 @@ function renderList() {
         r[C.SUM] ? h("div", { class: "summ", text: r[C.SUM] }) : null),
       h("td", { class: "col-hide", text: D.dicts.source[r[C.SRC]] }),
       h("td", { class: "col-hide", text: countryName(D.dicts.country[r[C.CTRY]]) }),
-      h("td", { class: "col-hide" }, pill(D.dicts.implant[r[C.IMPL]])),
+      h("td", { class: "col-hide" }, pill(DCLASS_SHORT[D.dicts.deviceClass[r[C.DCLS]]] || D.dicts.deviceClass[r[C.DCLS]])),
       h("td", {}, pill(D.dicts.hazard[r[C.HAZ]])),
       h("td", { class: "col-hide" }, pill(D.dicts.outcome[r[C.OUT]])));
     body.append(tr);
@@ -664,7 +662,7 @@ async function openDetail(i) {
     row("Source event type", x && x.reported_event_type);
     row("MRI relevance", D.dicts.status[r[C.STAT]]);
     row("Incident class", D.dicts.category[r[C.CAT]]);
-    row("Device class", D.dicts.deviceClass[r[C.DCLS]]);
+    row("Device class", D.dicts.deviceClass[r[C.DCLS]], x && x.device_class_source);
     row("Category", D.dicts.hazard[r[C.HAZ]]);
     row("Patient outcome", D.dicts.outcome[r[C.OUT]], x && x.patient_outcome_source);
     row("Timing", D.dicts.timing[r[C.TIM]]);
