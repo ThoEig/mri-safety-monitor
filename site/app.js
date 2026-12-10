@@ -38,7 +38,33 @@ const DIM = Object.fromEntries(DIMS.map(d => [d.key, d]));
 
 let D = null;              // loaded dataset
 let hay = [];              // lowercase search text per row
-const state = { sel: {}, q: "", y0: null, y1: null, sort: "date", dir: -1, page: 0 };
+const state = { sel: {}, q: "", preset: "all", d0: "", d1: "", sort: "date", dir: -1, page: 0 };
+let dkey = [], dprec = [];   // per row: comparable date (YYYY-MM-DD, missing parts = 01) and its precision (y/m/d)
+
+// Time frame presets: from-date relative to today, open end.
+const PRESETS = [
+  ["all", "All time"], ["30d", "Last 30 days"], ["90d", "Last 90 days"], ["12m", "Last 12 months"],
+  ["ytd", "This year"], ["3y", "Last 3 years"], ["5y", "Last 5 years"], ["10y", "Last 10 years"], ["custom", "Custom dates…"],
+];
+const iso = d => d.toISOString().slice(0, 10);
+function presetRange(p) {
+  const t = new Date(), d = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
+  const back = { "30d": () => d.setUTCDate(d.getUTCDate() - 30), "90d": () => d.setUTCDate(d.getUTCDate() - 90),
+    "12m": () => d.setUTCFullYear(d.getUTCFullYear() - 1), "3y": () => d.setUTCFullYear(d.getUTCFullYear() - 3),
+    "5y": () => d.setUTCFullYear(d.getUTCFullYear() - 5), "10y": () => d.setUTCFullYear(d.getUTCFullYear() - 10),
+    "ytd": () => d.setUTCMonth(0, 1) }[p];
+  if (!back) return null;
+  back();
+  return [iso(d), ""];
+}
+function rowDate(r) {
+  const now = new Date().getFullYear();
+  for (const v of [r[C.IDATE], r[C.RDATE]]) {
+    const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(v || "");
+    if (m && +m[1] >= 1980 && +m[1] <= now) return [`${m[1]}-${m[2] || "01"}-${m[3] || "01"}`, m[3] ? "d" : m[2] ? "m" : "y"];
+  }
+  return ["", ""];
+}
 let matched = [];          // indices of rows passing every filter
 let dimCounts = {};        // dim key -> counts per code, with every filter except that dim
 const shardCache = new Map();
@@ -57,7 +83,7 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 const fmt = n => n.toLocaleString("en-US");
-const pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : "0%";
+const pct = (a, b) => b ? `${a < b ? Math.min(99, Math.round(100 * a / b)) : 100}%` : "0%";
 function compact(n) { return n >= 10000 ? `${Math.round(n / 1000)}K` : fmt(n); }
 function niceStep(max, target = 4) {
   const raw = max / target, p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
@@ -72,6 +98,7 @@ async function load() {
   const res = await fetch("data/incidents.json", { cache: "no-cache" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   D = await res.json();
+  for (const r of D.rows) { const [k, p] = rowDate(r); dkey.push(k); dprec.push(p); }
   hay = D.rows.map(r => [r[C.ID], r[C.DEV], r[C.MRAW], D.dicts.manufacturer[r[C.MANU]], r[C.SUM], r[C.DBID]]
     .filter(Boolean).join(" \u0001 ").toLowerCase());
   const exported = new Date(D.exported);
@@ -91,8 +118,8 @@ async function load() {
 function writeHash() {
   const p = new URLSearchParams();
   if (state.q) p.set("q", state.q);
-  if (state.y0) p.set("from", state.y0);
-  if (state.y1) p.set("to", state.y1);
+  if (state.preset !== "all" && state.preset !== "custom") p.set("time", state.preset);
+  else if (state.preset === "custom") { if (state.d0) p.set("from", state.d0); if (state.d1) p.set("to", state.d1); }
   for (const d of DIMS) {
     const s = state.sel[d.key];
     if (d.key === "status" && isDefaultStatus(s)) continue;
@@ -110,8 +137,15 @@ function isDefaultStatus(s) { const d = defaultStatus(); return s.size === d.siz
 function readHash(initial) {
   const p = new URLSearchParams(location.hash.slice(1));
   state.q = p.get("q") || "";
-  state.y0 = +p.get("from") || null;
-  state.y1 = +p.get("to") || null;
+  const tp = p.get("time"), f = p.get("from") || "", to = p.get("to") || "";
+  const okDate = v => /^\d{4}(-\d{2}-\d{2})?$/.test(v) ? (v.length === 4 ? null : v) : "";
+  if (tp && presetRange(tp)) { state.preset = tp; [state.d0, state.d1] = presetRange(tp); }
+  else if (f || to) {
+    state.preset = "custom";
+    // year-only values (old links: from=2015&to=2020) become whole years
+    state.d0 = okDate(f) === null ? `${f}-01-01` : okDate(f);
+    state.d1 = okDate(to) === null ? `${to}-12-31` : okDate(to);
+  } else { state.preset = "all"; state.d0 = state.d1 = ""; }
   for (const d of DIMS) {
     const v = p.get(d.key);
     state.sel[d.key] = new Set();
@@ -130,9 +164,9 @@ function compute() {
   matched = [];
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    if (state.y0 || state.y1) {
-      const y = r[C.YEAR];
-      if (!y || (state.y0 && y < state.y0) || (state.y1 && y > state.y1)) continue;
+    if (state.d0 || state.d1) {
+      const k = dkey[i];
+      if (!k || (state.d0 && k < state.d0) || (state.d1 && k > state.d1)) continue;
     }
     if (terms.length) { const s = hay[i]; if (!terms.every(t => s.includes(t))) continue; }
     let fails = 0, failed = null;
@@ -164,21 +198,30 @@ function sortMatched() {
 
 // ------------------------------------------------------------------ filter UI
 const msEls = {};
+let syncTime = () => {};
 function buildFilters() {
   const bar = document.getElementById("filters"), reset = document.getElementById("reset");
-  // years
-  const years = D.rows.map(r => r[C.YEAR]).filter(Boolean);
-  const ymin = Math.min(...years), ymax = Math.max(...years);
-  const mk = (id, lab, cur) => {
-    const s = h("select", { id, "aria-label": lab });
-    s.append(h("option", { value: "", text: lab === "From year" ? "From" : "To" }));
-    for (let y = ymin; y <= ymax; y++) s.append(h("option", { value: y, text: y }));
-    s.value = cur || "";
-    s.addEventListener("change", () => { state[id] = +s.value || null; state.page = 0; update(); });
-    return s;
+  // time frame: preset list + custom from/to dates
+  const sel = h("select", { id: "preset", "aria-label": "Time frame" }, PRESETS.map(([v, t]) => h("option", { value: v, text: t })));
+  const from = h("input", { type: "date", id: "d0", "aria-label": "From date", min: "1980-01-01" });
+  const to = h("input", { type: "date", id: "d1", "aria-label": "To date", min: "1980-01-01" });
+  const custom = h("span", { class: "custom" }, from, "–", to);
+  const sync = () => {
+    sel.value = state.preset; from.value = state.d0; to.value = state.d1;
+    custom.hidden = state.preset !== "custom";
+    document.getElementById("years").classList.toggle("active", state.preset !== "all");
   };
-  const yb = document.getElementById("years");
-  yb.append("Year", mk("y0", "From year", state.y0), "–", mk("y1", "To year", state.y1));
+  sel.addEventListener("change", () => {
+    state.preset = sel.value;
+    if (sel.value === "all") state.d0 = state.d1 = "";
+    else if (sel.value !== "custom") [state.d0, state.d1] = presetRange(sel.value);
+    sync(); state.page = 0; update();
+    if (sel.value === "custom") from.focus();
+  });
+  for (const [el, k] of [[from, "d0"], [to, "d1"]]) el.addEventListener("change", () => { state[k] = el.value || ""; state.page = 0; update(); });
+  syncTime = sync;
+  document.getElementById("years").append("Time frame", sel, custom);
+  sync();
 
   for (const d of DIMS) {
     const det = h("details", { class: "ms" });
@@ -199,8 +242,8 @@ function buildFilters() {
     clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.page = 0; update(); }, 200);
   });
   reset.addEventListener("click", () => {
-    state.q = ""; state.y0 = state.y1 = null; state.page = 0;
-    document.getElementById("q").value = ""; document.getElementById("y0").value = ""; document.getElementById("y1").value = "";
+    state.q = ""; state.preset = "all"; state.d0 = state.d1 = ""; state.page = 0;
+    document.getElementById("q").value = ""; syncTime();
     for (const d of DIMS) state.sel[d.key] = d.key === "status" ? defaultStatus() : new Set();
     update();
   });
@@ -286,7 +329,7 @@ function buildLayout() {
     tog.addEventListener("click", () => { cards[key].table = !cards[key].table; tog.textContent = cards[key].table ? "Chart" : "Table"; renderCharts(); });
     grid.append(card);
   };
-  add("years", "Records per year, by category", "Year of the event (else the year reported). Click a legend entry to filter by category.", true);
+  add("years", "Records per year, by category", "", true);
   add("implant", "Implant vs non-implant", "Device involved in the MRI event. Click a bar to filter.");
   add("hazard", "Category", "What happened to or with the device. Click a bar to filter.");
   add("outcome", "Patient outcome", "As stated or inferred from the report text.");
@@ -429,50 +472,71 @@ function barChart(width, items, dimKey, extraTip) {
 
 function renderYears() {
   const c = cards.years, rows = D.rows, hz = D.dicts.hazard;
+  // bucket span: months when the visible time frame is 3 years or shorter, else years
+  let lo = state.d0, hi = state.d1 || iso(new Date());
+  if (!lo) { let m = "9999"; for (const i of matched) if (dkey[i] && dkey[i] < m) m = dkey[i]; lo = m === "9999" ? hi : m; }
+  const spanMonths = (+hi.slice(0, 4) - +lo.slice(0, 4)) * 12 + (+hi.slice(5, 7) - +lo.slice(5, 7)) + 1;
+  const monthly = !!state.d0 && spanMonths <= 36;
   const by = new Map();
   let undated = 0;
   for (const i of matched) {
-    const y = rows[i][C.YEAR];
-    if (!y) { undated++; continue; }
-    if (!by.has(y)) by.set(y, {});
-    const o = by.get(y), k = hz[rows[i][C.HAZ]];
+    const k0 = dkey[i];
+    if (!k0 || (monthly && dprec[i] === "y")) { undated++; continue; }
+    const b = monthly ? k0.slice(0, 7) : +k0.slice(0, 4);
+    if (!by.has(b)) by.set(b, {});
+    const o = by.get(b), k = hz[rows[i][C.HAZ]];
     o[k] = (o[k] || 0) + 1;
   }
   const series = HAZ_ORDER.filter(s => [...by.values()].some(o => o[s]));
-  const ys = [...by.keys()];
-  const y0 = state.y0 || (ys.length ? Math.min(...ys) : 2000), y1 = state.y1 || (ys.length ? Math.max(...ys) : 2026);
-  const years = []; for (let y = y0; y <= y1; y++) years.push(y);
+  const buckets = [];
+  if (monthly) {
+    let y = +lo.slice(0, 4), m = +lo.slice(5, 7);
+    const ey = +hi.slice(0, 4), em = +hi.slice(5, 7);
+    while (y < ey || (y === ey && m <= em)) { buckets.push(`${y}-${String(m).padStart(2, "0")}`); if (++m > 12) { m = 1; y++; } }
+  } else {
+    const ks = [...by.keys()];
+    const y0 = state.d0 ? +state.d0.slice(0, 4) : (ks.length ? Math.min(...ks) : 2000);
+    const y1 = state.d1 ? +state.d1.slice(0, 4) : (ks.length ? Math.max(...ks) : new Date().getFullYear());
+    for (let y = y0; y <= y1; y++) buckets.push(y);
+  }
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const bLabel = b => monthly ? `${MON[+b.slice(5, 7) - 1]} ${b.slice(0, 4)}` : String(b);
+  const h2 = c.card.querySelector("h2"), hint = c.card.querySelector(".hint");
+  h2.textContent = monthly ? "Records per month, by category" : "Records per year, by category";
+  hint.textContent = `Date of the event (else the date reported).${monthly ? "" : " Click a year to zoom into it."} Click a legend entry to filter by category.`;
   const legend = h("div", { class: "legend" }, series.map(s => {
     const code = codeOf("hazard", s), sel = state.sel.hazard, off = sel.size && !sel.has(code);
     return h("button", { type: "button", class: off ? "off" : "", "aria-pressed": sel.has(code) ? "true" : "false",
       onclick: e => toggleSel("hazard", code, !(e.ctrlKey || e.metaKey || e.shiftKey)) },
       h("span", { class: "sw", style: `background:${HAZ_COLOR[s]}` }), s);
   }));
-  const note = undated ? h("p", { class: "hint", text: `${fmt(undated)} records without a usable date are not shown in this chart.` }) : null;
+  const note = undated ? h("p", { class: "hint", text: monthly
+    ? `${fmt(undated)} records with only a year (or no date) are not shown in this monthly chart.`
+    : `${fmt(undated)} records without a usable date are not shown in this chart.` }) : null;
   if (c.table) {
-    const thead = h("tr", {}, h("th", { text: "Year" }), series.map(s => h("th", { class: "num", text: s })), h("th", { class: "num", text: "Total" }));
-    const body = years.map(y => { const o = by.get(y) || {}; const tot = series.reduce((a, s) => a + (o[s] || 0), 0);
-      return h("tr", {}, h("td", { text: y }), series.map(s => h("td", { class: "num", text: fmt(o[s] || 0) })), h("td", { class: "num", text: fmt(tot) })); });
+    const thead = h("tr", {}, h("th", { text: monthly ? "Month" : "Year" }), series.map(s => h("th", { class: "num", text: s })), h("th", { class: "num", text: "Total" }));
+    const body = buckets.map(b => { const o = by.get(b) || {}; const tot = series.reduce((a, s) => a + (o[s] || 0), 0);
+      return h("tr", {}, h("td", { text: bLabel(b) }), series.map(s => h("td", { class: "num", text: fmt(o[s] || 0) })), h("td", { class: "num", text: fmt(tot) })); });
     c.body.replaceChildren(...[legend, h("div", { style: "max-height:420px;overflow:auto" }, h("table", { class: "chart-table" }, h("thead", {}, thead), h("tbody", {}, body))), note].filter(Boolean));
     return;
   }
   const W = c.body.clientWidth || 900, H = 260, padL = 48, padR = 8, padT = 10, padB = 24;
   const plotW = W - padL - padR, plotH = H - padT - padB;
-  const totals = years.map(y => { const o = by.get(y) || {}; return series.reduce((a, s) => a + (o[s] || 0), 0); });
+  const totals = buckets.map(b => { const o = by.get(b) || {}; return series.reduce((a, s) => a + (o[s] || 0), 0); });
   const max = Math.max(1, ...totals), step = niceStep(max), top = Math.ceil(max / step) * step;
-  const band = plotW / Math.max(1, years.length), bw = Math.max(2, Math.min(24, band * 0.72));
+  const band = plotW / Math.max(1, buckets.length), bw = Math.max(2, Math.min(24, band * 0.72));
   const svg = h("svg:svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img",
-    "aria-label": `Records per year from ${y0} to ${y1}; peak ${fmt(max)}. Use the Table button for values.` });
+    "aria-label": `Records per ${monthly ? "month" : "year"} from ${bLabel(buckets[0])} to ${bLabel(buckets[buckets.length - 1])}; peak ${fmt(max)}. Use the Table button for values.` });
   for (let v = 0; v <= top + 1e-9; v += step) {
     const y = padT + plotH - plotH * v / top;
     svg.append(h("svg:line", { class: v === 0 ? "base" : "grid", x1: padL, x2: W - padR, y1: y, y2: y }));
     svg.append(h("svg:text", { x: padL - 6, y: y + 4, "text-anchor": "end", text: compact(v) }));
   }
-  const labelEvery = [1, 2, 5, 10, 20].find(n => band * n >= 34) || 20;
-  years.forEach((yr, k) => {
-    const cx = padL + band * k + band / 2, o = by.get(yr) || {};
-    if (yr % labelEvery === 0)
-      svg.append(h("svg:text", { x: cx, y: H - 6, "text-anchor": "middle", text: yr }));
+  const labelEvery = monthly ? ([1, 2, 3, 6, 12].find(n => band * n >= 52) || 12) : ([1, 2, 5, 10, 20].find(n => band * n >= 34) || 20);
+  buckets.forEach((b, k) => {
+    const cx = padL + band * k + band / 2, o = by.get(b) || {};
+    const show = monthly ? (+b.slice(5, 7) - 1) % labelEvery === 0 : b % labelEvery === 0;
+    if (show) svg.append(h("svg:text", { x: cx, y: H - 6, "text-anchor": "middle", text: monthly && labelEvery === 12 ? b.slice(0, 4) : bLabel(b) }));
     let acc = 0;
     const visible = series.filter(s => o[s]);
     visible.forEach((s, si) => {
@@ -485,14 +549,20 @@ function renderYears() {
         d: `M${x},${y + hh}v${-(hh - r)}a${r},${r} 0 0 1 ${r},${-r}h${bw - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${hh - r}z` }));
     });
     const hit = h("svg:rect", { class: "hit", x: padL + band * k, y: padT, width: band, height: plotH, tabindex: 0,
-      "aria-label": `${yr}: ${fmt(totals[k])} records` });
+      "aria-label": `${bLabel(b)}: ${fmt(totals[k])} records${monthly ? "" : ". Press to zoom into this year"}` });
     const tipRows = () => [...series.slice().reverse().filter(s => o[s]).map(s => [HAZ_COLOR[s], fmt(o[s]), s]), [null, fmt(totals[k]), "total"]];
     const cross = h("svg:line", { class: "base", x1: cx, x2: cx, y1: padT, y2: padT + plotH, opacity: 0 });
     svg.append(cross);
-    hit.addEventListener("pointermove", e => { cross.setAttribute("opacity", 1); showTip(e, String(yr), tipRows()); });
-    hit.addEventListener("focus", e => { cross.setAttribute("opacity", 1); showTip(e, String(yr), tipRows()); });
+    hit.addEventListener("pointermove", e => { cross.setAttribute("opacity", 1); showTip(e, bLabel(b), tipRows()); });
+    hit.addEventListener("focus", e => { cross.setAttribute("opacity", 1); showTip(e, bLabel(b), tipRows()); });
     const off = () => { cross.setAttribute("opacity", 0); hideTip(); };
     hit.addEventListener("pointerleave", off); hit.addEventListener("blur", off);
+    if (!monthly) {
+      const zoom = () => { hideTip(); state.preset = "custom"; state.d0 = `${b}-01-01`; state.d1 = `${b}-12-31`; syncTime(); state.page = 0; update(); };
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", zoom);
+      hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(); } });
+    }
     svg.append(hit);
   });
   c.body.replaceChildren(...[legend, svg, note].filter(Boolean));
