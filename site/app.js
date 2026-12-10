@@ -2,13 +2,17 @@
 "use strict";
 
 const C = { ID: 0, SRC: 1, RT: 2, IDATE: 3, YEAR: 4, RDATE: 5, CTRY: 6, MANU: 7, MRAW: 8, DEV: 9, STAT: 10,
-  CAT: 11, DCLS: 12, IMPL: 13, HAZ: 14, OUT: 15, TIM: 16, SUM: 17, LINK: 18, DBID: 19, AREA: 20, STUDY: 21, TITLE: 22 };
+  CAT: 11, DCLS: 12, IMPL: 13, HAZ: 14, OUT: 15, TIM: 16, SUM: 17, LINK: 18, DBID: 19, AREA: 20, STUDY: 21, TITLE: 22, LINKED: 23 };
 // Scientific publications (PubMed) share the table but are not incident reports (Thomas, 2026-12-10):
 // hidden by the default Record type selection, never counted in the incident tiles, drawn in their own colour.
 const PUB = "Scientific Publication", PUB_SERIES = "Scientific publications";
 const STUDY_ORDER = ["Case Report", "Case Series", "Clinical Study", "Phantom / Lab / Simulation Study", "Review / Guideline",
   "Other", "Not classified", "Not a publication", "Awaiting LLM analysis"];
 let pubCode = -1;
+// Linked records (Thomas, 2026-12-10): records that very likely describe the same incident or field action are
+// counted once by default (the best record of each group that passes the filters is kept); a tick box shows all.
+const TYPE_RANK = { "Incident Report": 0, "Field Safety Notice": 1, "Recall": 2, "Scientific Publication": 3 };
+let groupOf = [], idIndex = new Map(), linkedHiddenN = 0;
 const AWAIT = "Awaiting LLM analysis";
 const MUTED = new Set([AWAIT, "No medical device", "Not classified", "Not stated", "Unknown", "No device involved",
   "No device involved (scanner only)", "No device (scanner only)", "Not a publication"]);
@@ -59,7 +63,7 @@ const DIM = Object.fromEntries(DIMS.map(d => [d.key, d]));
 
 let D = null;              // loaded dataset
 let hay = [];              // lowercase search text per row
-const state = { sel: {}, q: "", showPending: false, preset: "all", d0: "", d1: "", sort: "date", dir: -1, page: 0 };
+const state = { sel: {}, q: "", showPending: false, showLinked: false, preset: "all", d0: "", d1: "", sort: "date", dir: -1, page: 0 };
 let dkey = [], dprec = [];   // per row: comparable date (YYYY-MM-DD, missing parts = 01) and its precision (y/m/d)
 
 // Time frame presets: from-date relative to today, open end.
@@ -121,6 +125,7 @@ async function load() {
   D = await res.json();
   if (!D.dicts.studyType) { D.dicts.studyType = ["Not a publication"]; for (const r of D.rows) r[C.STUDY] = 0; }
   pubCode = codeOf("recordType", PUB);
+  buildGroups();
   for (const r of D.rows) { const [k, p] = rowDate(r); dkey.push(k); dprec.push(p); }
   awaitCode = codeOf("status", AWAIT);
   analysedTotal = D.rows.reduce((n, r) => n + (r[C.STAT] !== awaitCode), 0);
@@ -141,11 +146,30 @@ async function load() {
   if (id) { const i = D.rows.findIndex(r => r[C.ID] === id); if (i >= 0) openDetail(i); }
 }
 
+function buildGroups() {
+  // union-find over linked ids; group id = index of the root row
+  D.rows.forEach((r, i) => idIndex.set(r[C.ID], i));
+  const parent = D.rows.map((_, i) => i);
+  const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  D.rows.forEach((r, i) => { for (const id of r[C.LINKED] || []) { const j = idIndex.get(id); if (j != null) parent[find(i)] = find(j); } });
+  groupOf = D.rows.map((r, i) => (r[C.LINKED] && r[C.LINKED].length ? find(i) : -1));
+}
+function rankOf(i) {
+  const r = D.rows[i], t = TYPE_RANK[D.dicts.recordType[r[C.RT]]];
+  return [t == null ? 9 : t, r[C.RDATE] || "9999", r[C.ID]];
+}
+function better(a, b) {   // true if row a should represent the group instead of row b
+  const x = rankOf(a), y = rankOf(b);
+  for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return x[k] < y[k];
+  return false;
+}
+
 // ------------------------------------------------------------------ URL state
 function writeHash() {
   const p = new URLSearchParams();
   if (state.q) p.set("q", state.q);
   if (state.showPending) p.set("pending", "1");
+  if (state.showLinked) p.set("linked", "1");
   if (state.preset !== "all" && state.preset !== "custom") p.set("time", state.preset);
   else if (state.preset === "custom") { if (state.d0) p.set("from", state.d0); if (state.d1) p.set("to", state.d1); }
   for (const d of DIMS) {
@@ -171,6 +195,7 @@ function readHash(initial) {
   const p = new URLSearchParams(location.hash.slice(1));
   state.q = p.get("q") || "";
   state.showPending = p.get("pending") === "1";
+  state.showLinked = p.get("linked") === "1";
   const tp = p.get("time"), f = p.get("from") || "", to = p.get("to") || "";
   const okDate = v => /^\d{4}(-\d{2}-\d{2})?$/.test(v) ? (v.length === 4 ? null : v) : "";
   if (tp && presetRange(tp)) { state.preset = tp; [state.d0, state.d1] = presetRange(tp); }
@@ -219,6 +244,22 @@ function compute() {
       for (const d of DIMS) dimCounts[d.key][r[d.col]]++;
     } else if (fails === 1) {
       dimCounts[failed.key][r[failed.col]]++;
+    }
+  }
+  // linked records: keep one record per group among the matched rows, unless the tick box shows all
+  linkedHiddenN = 0;
+  if (!state.showLinked) {
+    const best = new Map();
+    for (const i of matched) { const g = groupOf[i]; if (g >= 0 && (!best.has(g) || better(i, best.get(g)))) best.set(g, i); }
+    if (best.size) {
+      matched = matched.filter(i => {
+        const g = groupOf[i];
+        if (g < 0 || best.get(g) === i) return true;
+        linkedHiddenN++;
+        if (rows[i][C.STAT] === awaitCode) awaitingN--;
+        for (const d of DIMS) dimCounts[d.key][rows[i][d.col]]--;
+        return false;
+      });
     }
   }
 }
@@ -432,15 +473,28 @@ function renderTiles() {
        " and are not shown. They appear here once analysed; the analysis runs every night."];
   n.hidden = false;
   const kids = [h("div", {}, ...text), h("label", { class: "pending-toggle" }, cb, " Also show records not yet analysed by the LLM")];
+  const nLinked = linkedHiddenN + (state.showLinked ? matched.reduce((n, i) => n + (groupOf[i] >= 0), 0) : 0);
+  if (nLinked || state.showLinked) {
+    const lb = h("input", { type: "checkbox", id: "showLinked" });
+    lb.checked = state.showLinked;
+    lb.addEventListener("change", () => { state.showLinked = lb.checked; state.page = 0; update(); });
+    kids.push(h("div", { class: "linknote" },
+      state.showLinked
+        ? [h("span", { class: "linkbadge", text: "Linked" }), h("b", { text: ` ${fmt(nLinked)} of the records shown are linked` }),
+           " to another record that very likely describes the same incident or field action (e.g. the same notice published by two regulators). They are all counted now."]
+        : [h("span", { class: "linkbadge", text: "Linked" }), h("b", { text: ` ${fmt(linkedHiddenN)} linked duplicate records are not counted.` }),
+           " They very likely describe the same incident or field action as a record shown (checked strictly: any doubt keeps records separate)."],
+      h("label", { class: "pending-toggle" }, lb, " Also show linked duplicate records")));
+  }
   if (pubCode >= 0) {
     const showPubs = () => { state.sel.type.add(pubCode); state.page = 0; update(); };
     const onlyPubs = () => { state.sel.type = new Set([pubCode]); state.page = 0; update(); };
     const hidden = state.sel.type.size && !state.sel.type.has(pubCode) ? dimCounts.type[pubCode] : 0;
     if (pubs) kids.push(h("div", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
       h("b", { text: ` ${fmt(pubs)} scientific publications are included.` }),
-      " They are studies, case reports and reviews from PubMed, not regulator reports: they are never added to the incident tiles, are drawn in purple, and a published case may also appear as a regulator report."));
+      " They are studies, case reports, reviews and conference abstracts (PubMed, ISMRM), not regulator reports: they are never added to the incident tiles, are drawn in purple, and a published case may also appear as a regulator report."));
     else if (hidden) kids.push(h("div", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
-      ` ${fmt(hidden)} matching scientific publications (PubMed) are kept separate from the incident data. `,
+      ` ${fmt(hidden)} matching scientific publications (PubMed, ISMRM) are kept separate from the incident data. `,
       h("button", { type: "button", class: "linkbtn", onclick: showPubs, text: "Add them" }), " or ",
       h("button", { type: "button", class: "linkbtn", onclick: onlyPubs, text: "show publications only" }), "."));
   }
@@ -680,7 +734,8 @@ function renderList() {
       body.append(h("tr", { class: "pub", tabindex: 0, onclick: () => openDetail(i), onkeydown: e => { if (e.key === "Enter") openDetail(i); } },
         h("td", { class: "date", text: r[C.IDATE] || r[C.RDATE] || "–" }),
         h("td", {}, h("div", { class: "dev" }, h("span", { class: "pubbadge", text: st === AWAIT ? "Scientific" : `Scientific · ${st}` }), " ", r[C.TITLE] || "Untitled publication"),
-          h("div", { class: "man", text: [r[C.DEV], MUTED.has(manu) ? null : manu].filter(Boolean).join(" · ") || "Device not stated" }),
+          h("div", { class: "man" }, [r[C.DEV], MUTED.has(manu) ? null : manu].filter(Boolean).join(" · ") || "Device not stated",
+            r[C.LINKED] ? h("span", { class: "linkbadge small", text: `Linked ${r[C.LINKED].length + 1}` }) : null),
           r[C.SUM] ? h("div", { class: "summ", text: r[C.SUM] }) : null),
         h("td", { class: "col-hide", text: D.dicts.source[r[C.SRC]] }),
         h("td", { class: "col-hide", text: countryName(D.dicts.country[r[C.CTRY]]) }),
@@ -693,7 +748,8 @@ function renderList() {
     const tr = h("tr", { tabindex: 0, onclick: () => openDetail(i), onkeydown: e => { if (e.key === "Enter") openDetail(i); } },
       h("td", { class: "date", text: r[C.IDATE] || r[C.RDATE] || "–" }),
       h("td", {}, h("div", { class: "dev", text: r[C.DEV] || "Device not stated" }),
-        h("div", { class: "man", text: `${manu}${r[C.MRAW] && r[C.MRAW].toLowerCase() !== manu.toLowerCase() && !MUTED.has(manu) ? ` (${r[C.MRAW]})` : ""} · ${D.dicts.recordType[r[C.RT]]}` }),
+        h("div", { class: "man" }, `${manu}${r[C.MRAW] && r[C.MRAW].toLowerCase() !== manu.toLowerCase() && !MUTED.has(manu) ? ` (${r[C.MRAW]})` : ""} · ${D.dicts.recordType[r[C.RT]]}`,
+          r[C.LINKED] ? h("span", { class: "linkbadge small", title: "Very likely the same incident or field action as another record", text: `Linked ${r[C.LINKED].length + 1}` }) : null),
         r[C.SUM] ? h("div", { class: "summ", text: r[C.SUM] }) : null),
       h("td", { class: "col-hide", text: D.dicts.source[r[C.SRC]] }),
       h("td", { class: "col-hide", text: countryName(D.dicts.country[r[C.CTRY]]) }),
@@ -738,9 +794,22 @@ async function openDetail(i) {
   }
   const pre = h("pre", { text: "Loading original text…" });
   const rat = h("div", {});
+  const linked = h("div", {});
+  if (r[C.LINKED]) {
+    const ul = h("ul", { class: "linked" });
+    for (const id of r[C.LINKED]) {
+      const j = idIndex.get(id), o = j != null ? D.rows[j] : null;
+      ul.append(h("li", {}, o
+        ? h("a", { href: "#", onclick: e => { e.preventDefault(); openDetail(j); } },
+            `${D.dicts.source[o[C.SRC]]} · ${D.dicts.recordType[o[C.RT]]} · ${o[C.DBID] || id}${o[C.RDATE] ? ` (${o[C.RDATE]})` : ""}`)
+        : `${id} (not in this export)`));
+    }
+    linked.append(h("div", { class: "linkbox" }, h("h4", {}, h("span", { class: "linkbadge", text: "Linked" }), " Very likely the same incident or field action as"), ul,
+      h("p", { class: "hint", id: "linkWhy", text: "" })));
+  }
   const pubWarn = pub ? h("p", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
     " A scientific publication, not a regulator incident report. It is not counted in the incident figures; the event it describes may also be in a regulator database.") : null;
-  body.replaceChildren(...[pubWarn, summary, links, dl, rat, h("h4", { text: pub ? "Abstract and bibliographic data (the full text is not stored)" : "Original report text (unchanged)" }), pre,
+  body.replaceChildren(...[pubWarn, summary, links, linked, dl, rat, h("h4", { text: pub ? "Abstract and bibliographic data (the full text is not stored)" : "Original report text (unchanged)" }), pre,
     h("p", { class: "cite", text: pub
       ? "Source: PubMed (US National Library of Medicine). Where the paper is open access, the LLM read the full text from PubMed Central. Classifications are automated (LLM) and may be wrong; the paper is the reference."
       : isPmda
@@ -782,6 +851,8 @@ async function openDetail(i) {
     const s = await shard(Math.floor(i / D.shard));
     const [text, rationale, extras] = s[i % D.shard] || [];
     fill(extras || {});
+    const why = document.getElementById("linkWhy");
+    if (why && extras && extras.linked_rationale) why.textContent = `Why (LLM, strict check): ${extras.linked_rationale.split(" || ").join(" · ")}`;
     if (rationale) rat.replaceChildren(h("h4", { text: "Why the LLM classified it this way" }), h("p", { text: rationale }));
     pre.textContent = text || "No original text stored for this record (coded data or scanned letter).";
   } catch (e) {

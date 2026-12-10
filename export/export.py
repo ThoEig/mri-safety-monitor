@@ -40,6 +40,8 @@ COLS = [
     "llm_analysed_at",
     # scientific publications only (record_type "Scientific Publication")
     "study_type", "doi", "authors", "journal", "text_basis",
+    # linked records (linking.py): ids of records that very likely describe the same incident / field action
+    "linked_records", "linked_rationale",
 ]
 PUBLICATION = "Scientific Publication"
 TEXT_COLS = ["original_text", "llm_rationale"]
@@ -57,6 +59,8 @@ SOURCE_SHORT = [
     (r"^Health Canada", "Health Canada (CA)"),
     (r"^Japan PMDA JAMDER", "PMDA JAMDER (JP)"),
     (r"^PubMed", "PubMed (literature)"),
+    (r"^ISMRM", "ISMRM abstracts (literature)"),
+    (r"^FDA Medical Device Recalls", "FDA Recalls (US)"),
 ]
 
 AWAIT = "Awaiting LLM Analysis"
@@ -295,13 +299,14 @@ def build(rows):
                 r["area_of_use"], r["area_of_use"] if r["area_of_use"] not in ("n/a", None) else "Not classified")),  # 20
             enc("studyType", study_of(r)),                       # 21
             title_of(r),                                         # 22 paper title (publications only)
+            [x for x in (r.get("linked_records") or "").split("; ") if x] or None,  # 23 linked record ids
         ])
         extras = ({k: r[k] for k in (
                 "database_name", "reported_event_type", "reported_device", "device_code",
                 "incident_date_source", "country_source", "involved_device_source", "device_class_source", "area_of_use_source",
                 "patient_outcome_source", "field_strength_tesla", "body_region",
                 "llm_model", "llm_analysed_at", "link_verified",
-                "doi", "authors", "journal", "text_basis") if r.get(k) not in (None, AWAIT, "Not Stated")}
+                "doi", "authors", "journal", "text_basis", "linked_rationale") if r.get(k) not in (None, AWAIT, "Not Stated")}
             | {"manufacturer_source": manu_src})
         texts.append([r.get("original_text"), r["llm_rationale"] if r["llm_rationale"] not in (AWAIT, "n/a") else None, extras])
     return dicts, out, texts
