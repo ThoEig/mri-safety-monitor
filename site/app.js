@@ -349,8 +349,7 @@ function buildLayout() {
   add("hazard", "Category", "What happened to or with the device. Click a bar to filter.");
   add("outcome", "Patient outcome", "As stated or inferred from the report text.");
   add("source", "Source database", "Field safety notices and incident reports by regulator.");
-  add("country", "Top countries", "Country where the event happened, or of the reporter.");
-  add("manufacturer", "Top manufacturers", "Maker of the involved device (never the MRI scanner).");
+  add("country", "Top countries", "Country where the event happened, or of the reporter.", true);
   const list = h("section", { class: "card wide list", id: "list", "aria-label": "Incident list" });
   main.append(list);
   let rt;
@@ -416,7 +415,7 @@ function hideTip() { tip().style.display = "none"; }
 function renderCharts() {
   if (!D) return;
   renderYears();
-  const dims = { implant: "implant", hazard: "hazard", outcome: "outcome", source: "source", country: "country", manufacturer: "manufacturer" };
+  const dims = { implant: "implant", hazard: "hazard", outcome: "outcome", source: "source", country: "country" };
   for (const [card, dk] of Object.entries(dims)) {
     const d = DIM[dk], cnt = dimCounts[dk];
     let codes = dimCodes(d).filter(c => cnt[c] > 0 || state.sel[dk].has(c));
