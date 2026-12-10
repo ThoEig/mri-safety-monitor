@@ -499,16 +499,24 @@ function renderTiles() {
       h("label", { class: "pending-toggle" }, lb, " Also show linked duplicate records")));
   }
   if (pubCode >= 0) {
-    const showPubs = () => { state.sel.type.add(pubCode); state.page = 0; update(); };
+    const t = state.sel.type, included = t.size === 0 || t.has(pubCode);
+    const pb = h("input", { type: "checkbox", id: "showPubs" });
+    pb.checked = included;
+    pb.addEventListener("change", () => {
+      if (pb.checked) { if (t.size) t.add(pubCode); }
+      else if (t.size === 0 || (t.size === 1 && t.has(pubCode))) state.sel.type = defaultType();
+      else t.delete(pubCode);
+      state.page = 0; update();
+    });
     const onlyPubs = () => { state.sel.type = new Set([pubCode]); state.page = 0; update(); };
-    const hidden = state.sel.type.size && !state.sel.type.has(pubCode) ? dimCounts.type[pubCode] : 0;
-    if (pubs) kids.push(h("div", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
-      h("b", { text: ` ${fmt(pubs)} scientific publications are included.` }),
-      " They are studies, case reports, reviews and conference abstracts (PubMed, ISMRM), not regulator reports: they are never added to the incident tiles, are drawn in purple, and a published case may also appear as a regulator report."));
-    else if (hidden) kids.push(h("div", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
-      ` ${fmt(hidden)} matching scientific publications (PubMed, ISMRM) are kept separate from the incident data. `,
-      h("button", { type: "button", class: "linkbtn", onclick: showPubs, text: "Add them" }), " or ",
-      h("button", { type: "button", class: "linkbtn", onclick: onlyPubs, text: "show publications only" }), "."));
+    const hidden = included ? 0 : dimCounts.type[pubCode] || 0;
+    kids.push(h("div", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
+      included
+        ? [h("b", { text: ` ${fmt(pubs)} scientific publications are included.` }),
+           " They are studies, case reports, reviews and conference abstracts (PubMed, ISMRM), not regulator reports: they are never added to the incident tiles, are drawn in purple, and a published case may also appear as a regulator report."]
+        : [h("b", { text: ` ${fmt(hidden)} matching scientific publications` }), " (PubMed, ISMRM) are kept separate from the incident data and not shown. ",
+           h("button", { type: "button", class: "linkbtn", onclick: onlyPubs, text: "Show publications only" }), "."],
+      h("label", { class: "pending-toggle" }, pb, " Also show scientific publications")));
   }
   n.replaceChildren(...kids);
 }
