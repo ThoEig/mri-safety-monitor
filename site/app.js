@@ -2,9 +2,9 @@
 "use strict";
 
 const C = { ID: 0, SRC: 1, RT: 2, IDATE: 3, YEAR: 4, RDATE: 5, CTRY: 6, MANU: 7, MRAW: 8, DEV: 9, STAT: 10,
-  CAT: 11, DCLS: 12, IMPL: 13, HAZ: 14, OUT: 15, TIM: 16, SUM: 17, LINK: 18, DBID: 19 };
+  CAT: 11, DCLS: 12, IMPL: 13, HAZ: 14, OUT: 15, TIM: 16, SUM: 17, LINK: 18, DBID: 19, AREA: 20 };
 const AWAIT = "Awaiting LLM analysis";
-const MUTED = new Set([AWAIT, "Not classified", "Not stated", "Unknown", "No device involved",
+const MUTED = new Set([AWAIT, "No medical device", "Not classified", "Not stated", "Unknown", "No device involved",
   "No device involved (scanner only)", "No device (scanner only)"]);
 
 // Hazard identity colours: fixed order from the validated palette, greys for the non-data states.
@@ -17,6 +17,7 @@ const DCLASS_ORDER = ["Active Implant", "Non-Active Implant", "Active Non-Implan
 // implant = two shades of blue, non-implant = two shades of aqua, so implant vs non-implant still reads at a glance
 const DCLASS_COLOR = { "Active Implant": "var(--s1)", "Non-Active Implant": "var(--s1-light)",
   "Active Non-Implanted": "var(--s3)", "Non-Active Non-Implanted": "var(--s3-light)" };
+const AREA_ORDER = ["Neurological", "Cardiovascular", "Skeletal", "Muscular", "Other", "No medical device", "Not classified", AWAIT];
 const DCLASS_SHORT = { "Active Implant": "Active implant", "Non-Active Implant": "Non-active implant",
   "Active Non-Implanted": "Active non-implant", "Non-Active Non-Implanted": "Non-active non-implant",
   "No device (scanner only)": "No device" };
@@ -42,6 +43,7 @@ const DIMS = [
   { key: "country", label: "Country", col: C.CTRY, dict: "country", fmt: countryName, search: true },
   { key: "manufacturer", label: "Manufacturer", col: C.MANU, dict: "manufacturer", search: true },
   { key: "deviceClass", label: "Device class", col: C.DCLS, dict: "deviceClass", order: DCLASS_ORDER },
+  { key: "area", label: "Area of use", col: C.AREA, dict: "area", order: AREA_ORDER },
   { key: "hazard", label: "Category", col: C.HAZ, dict: "hazard", order: HAZ_ORDER },
   { key: "outcome", label: "Outcome", col: C.OUT, dict: "outcome", order: OUTCOME_ORDER },
 ];
@@ -353,6 +355,7 @@ function buildLayout() {
   };
   add("years", "Records per year, by category", "", true);
   add("deviceClass", "Device class", "Active / non-active, implant / non-implant (EU MDR definitions). Click a bar to filter.");
+  add("area", "Area of use", "Body system the involved device is used in. Combine with Device class, e.g. Active implant + Neurological.");
   add("hazard", "Category", "What happened to or with the device. Click a bar to filter.");
   add("outcome", "Patient outcome", "As stated or inferred from the report text.");
   add("source", "Source database", "Field safety notices and incident reports by regulator.");
@@ -422,7 +425,7 @@ function hideTip() { tip().style.display = "none"; }
 function renderCharts() {
   if (!D) return;
   renderYears();
-  const dims = { deviceClass: "deviceClass", hazard: "hazard", outcome: "outcome", source: "source", country: "country" };
+  const dims = { deviceClass: "deviceClass", area: "area", hazard: "hazard", outcome: "outcome", source: "source", country: "country" };
   for (const [card, dk] of Object.entries(dims)) {
     const d = DIM[dk], cnt = dimCounts[dk];
     let codes = dimCodes(d).filter(c => cnt[c] > 0 || state.sel[dk].has(c));
@@ -437,10 +440,28 @@ function renderCharts() {
     for (const it of items) it.share = total ? 100 * it.value / total : 0;
     const totalLine = h("p", { class: "total", text: `Total: ${fmt(total)} records` });
     if (c.table) c.body.replaceChildren(totalLine, itemsTable(d.label, items));
-    else c.body.replaceChildren(totalLine, barChart(c.body.clientWidth || 500, items, dk, null));
+    else c.body.replaceChildren(totalLine, barChart(c.body.clientWidth || 500, items, dk, dk === "deviceClass" ? areaSplit : null));
   }
 }
 
+function areaSplit(item) {
+  // tooltip: area-of-use split within this device class (on the bars' basis: all filters except device class)
+  if (item.code == null) return [];
+  const counts = new Map(), saved = state.sel.deviceClass;
+  for (const i of matchedExcept("deviceClass")) if (D.rows[i][C.DCLS] === item.code) {
+    const a = D.dicts.area[D.rows[i][C.AREA]]; counts.set(a, (counts.get(a) || 0) + 1);
+  }
+  return AREA_ORDER.filter(a => counts.get(a)).map(a => [null, fmt(counts.get(a)), a]);
+}
+function matchedExcept(dimKey) {
+  // rows passing every filter except one dimension (recomputed on demand for tooltips)
+  if (!state.sel[dimKey].size) return matched;
+  const saved = state.sel[dimKey]; state.sel[dimKey] = new Set();
+  const keep = matched, keepCounts = dimCounts, keepAw = awaitingN;
+  compute(); const out = matched;
+  matched = keep; dimCounts = keepCounts; awaitingN = keepAw; state.sel[dimKey] = saved;
+  return out;
+}
 function shareText(v) { return v > 0 && v < 1 ? "<1%" : `${v.toFixed(v >= 10 || v === 0 ? 0 : 1)}%`; }
 function itemsTable(head, items) {
   const tb = h("tbody", {}, items.map(it => h("tr", {}, h("td", { text: it.name }), h("td", { class: "num", text: fmt(it.value) }),
@@ -476,7 +497,7 @@ function barChart(width, items, dimKey, extraTip) {
     hit.addEventListener("pointerleave", hideTip);
     hit.addEventListener("blur", hideTip);
     if (it.code != null) {
-      if (dimKey === "hazard" || dimKey === "deviceClass" || dimKey === "outcome") hit.style.cursor = "pointer";
+      if (dimKey === "hazard" || dimKey === "deviceClass" || dimKey === "area" || dimKey === "outcome") hit.style.cursor = "pointer";
       hit.addEventListener("click", e => { hideTip(); toggleSel(dimKey, it.code, !(e.ctrlKey || e.metaKey || e.shiftKey)); });
       hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSel(dimKey, it.code, true); } });
     }
@@ -595,7 +616,7 @@ function renderList() {
   } }, text + (state.sort === key ? (state.dir < 0 ? " ↓" : " ↑") : ""));
   const head = h("tr", {}, h("th", {}, sortBtn("date", "Date")), h("th", { text: "Device · manufacturer · summary" }),
     h("th", { class: "col-hide" }, sortBtn("source", "Source")), h("th", { class: "col-hide" }, sortBtn("country", "Country")),
-    h("th", { class: "col-hide", text: "Device class" }), h("th", { text: "Category" }), h("th", { class: "col-hide" }, sortBtn("outcome", "Outcome")));
+    h("th", { class: "col-hide", text: "Device class" }), h("th", { class: "col-hide", text: "Area" }), h("th", { text: "Category" }), h("th", { class: "col-hide" }, sortBtn("outcome", "Outcome")));
   const body = h("tbody", {});
   for (const i of matched.slice(state.page * PAGE, state.page * PAGE + PAGE)) {
     const r = rows[i];
@@ -609,6 +630,7 @@ function renderList() {
       h("td", { class: "col-hide", text: D.dicts.source[r[C.SRC]] }),
       h("td", { class: "col-hide", text: countryName(D.dicts.country[r[C.CTRY]]) }),
       h("td", { class: "col-hide" }, pill(DCLASS_SHORT[D.dicts.deviceClass[r[C.DCLS]]] || D.dicts.deviceClass[r[C.DCLS]])),
+      h("td", { class: "col-hide" }, pill(D.dicts.area[r[C.AREA]])),
       h("td", {}, pill(D.dicts.hazard[r[C.HAZ]])),
       h("td", { class: "col-hide" }, pill(D.dicts.outcome[r[C.OUT]])));
     body.append(tr);
@@ -663,6 +685,7 @@ async function openDetail(i) {
     row("MRI relevance", D.dicts.status[r[C.STAT]]);
     row("Incident class", D.dicts.category[r[C.CAT]]);
     row("Device class", D.dicts.deviceClass[r[C.DCLS]], x && x.device_class_source);
+    row("Area of use", D.dicts.area[r[C.AREA]], x && x.area_of_use_source);
     row("Category", D.dicts.hazard[r[C.HAZ]]);
     row("Patient outcome", D.dicts.outcome[r[C.OUT]], x && x.patient_outcome_source);
     row("Timing", D.dicts.timing[r[C.TIM]]);

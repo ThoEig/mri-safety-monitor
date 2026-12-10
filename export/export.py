@@ -35,7 +35,7 @@ COLS = [
     "incident_date", "incident_date_source", "date_reported", "country", "country_source",
     "reported_event_type", "reported_device", "reported_manufacturer", "device_code", "mri_incident",
     "involved_device", "involved_device_source", "involved_manufacturer", "involved_manufacturer_source",
-    "category", "device_class", "device_class_source", "incident_category", "patient_outcome", "patient_outcome_source",
+    "category", "device_class", "device_class_source", "area_of_use", "area_of_use_source", "incident_category", "patient_outcome", "patient_outcome_source",
     "event_timing", "field_strength_tesla", "body_region", "llm_summary", "llm_rationale", "llm_model",
     "llm_analysed_at",
 ]
@@ -271,10 +271,12 @@ def build(rows):
             r["llm_summary"] if r["llm_summary"] not in (AWAIT, "n/a") else None,  # 17
             r["report_link"],                                    # 18
             r["database_identifier"],                            # 19
+            enc("area", {AWAIT: "Awaiting LLM analysis", "N/A": "No medical device"}.get(
+                r["area_of_use"], r["area_of_use"] if r["area_of_use"] not in ("n/a", None) else "Not classified")),  # 20
         ])
         extras = ({k: r[k] for k in (
                 "database_name", "reported_event_type", "reported_device", "device_code",
-                "incident_date_source", "country_source", "involved_device_source", "device_class_source",
+                "incident_date_source", "country_source", "involved_device_source", "device_class_source", "area_of_use_source",
                 "patient_outcome_source", "field_strength_tesla", "body_region",
                 "llm_model", "llm_analysed_at", "link_verified") if r[k] not in (None, AWAIT)}
             | {"manufacturer_source": manu_src})
