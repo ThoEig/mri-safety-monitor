@@ -9,7 +9,7 @@
   --border: rgba(11, 11, 11, 0.10);
   --hover: rgba(11, 11, 11, 0.05);
   --accent: #257de0;
-  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s1-light: #9dc8f7; --s3-light: #8ddcc8;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s1-light: #9dc8f7; --s3-light: #8ddcc8; --pub: #8a5cd1;
   --muted-1: #9c9c9c;   /* not classified */
   --muted-2: #d6d6d6;   /* awaiting LLM analysis */
   --link: #1b64be;
@@ -21,7 +21,7 @@
     --page: #0b0b0b; --surface: #191919; --text: #efefef; --text-2: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10); --hover: rgba(255, 255, 255, 0.06);
     --accent: #338ced;
-    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s1-light: #1b64be; --s3-light: #0b6e5b;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s1-light: #1b64be; --s3-light: #0b6e5b; --pub: #a47ee8;
     --muted-1: #7a7a7a; --muted-2: #3d3d3d; --link: #6aabf1;
   }
 }
@@ -30,7 +30,7 @@
   --page: #0b0b0b; --surface: #191919; --text: #efefef; --text-2: #9c9c9c;
   --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10); --hover: rgba(255, 255, 255, 0.06);
   --accent: #338ced;
-  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s1-light: #1b64be; --s3-light: #0b6e5b;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s1-light: #1b64be; --s3-light: #0b6e5b; --pub: #a47ee8;
   --muted-1: #7a7a7a; --muted-2: #3d3d3d; --link: #6aabf1;
 }
 
@@ -158,3 +158,19 @@ footer p { margin: 4px 0; }
   .list .col-hide { display: none; }
   .detail dl { grid-template-columns: 1fr; }
 }
+
+/* scientific publications: kept visually apart from regulator records */
+.pubbadge { display: inline-block; font-size: 11px; font-weight: 600; color: #fff; background: var(--pub); border-radius: 4px; padding: 1px 6px; vertical-align: 1px; }
+.pubnote { margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--pub); }
+.list tbody tr.pub td:first-child { box-shadow: inset 3px 0 0 var(--pub); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--link); cursor: pointer; font: inherit; text-decoration: underline; }
+dialog.detail.pub { border-top: 4px solid var(--pub); }
+.card[hidden] { display: none; }
+
+/* linked records (same incident / field action) */
+.linkbadge { display: inline-block; font-size: 11px; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--accent); border-radius: 4px; padding: 0 5px; vertical-align: 1px; }
+.linkbadge.small { margin-left: 6px; font-weight: 500; }
+.linknote { margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--accent); }
+.linkbox { margin: 10px 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.linkbox h4 { margin: 0 0 4px; }
+ul.linked { margin: 4px 0; padding-left: 18px; }

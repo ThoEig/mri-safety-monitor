@@ -2,15 +2,25 @@
 "use strict";
 
 const C = { ID: 0, SRC: 1, RT: 2, IDATE: 3, YEAR: 4, RDATE: 5, CTRY: 6, MANU: 7, MRAW: 8, DEV: 9, STAT: 10,
-  CAT: 11, DCLS: 12, IMPL: 13, HAZ: 14, OUT: 15, TIM: 16, SUM: 17, LINK: 18, DBID: 19, AREA: 20 };
+  CAT: 11, DCLS: 12, IMPL: 13, HAZ: 14, OUT: 15, TIM: 16, SUM: 17, LINK: 18, DBID: 19, AREA: 20, STUDY: 21, TITLE: 22, LINKED: 23 };
+// Scientific publications (PubMed) share the table but are not incident reports (Thomas, 2026-12-10):
+// hidden by the default Record type selection, never counted in the incident tiles, drawn in their own colour.
+const PUB = "Scientific Publication", PUB_SERIES = "Scientific publications";
+const STUDY_ORDER = ["Case Report", "Case Series", "Clinical Study", "Phantom / Lab / Simulation Study", "Review / Guideline",
+  "Other", "Not classified", "Not a publication", "Awaiting LLM analysis"];
+let pubCode = -1;
+// Linked records (Thomas, 2026-12-10): records that very likely describe the same incident or field action are
+// counted once by default (the best record of each group that passes the filters is kept); a tick box shows all.
+const TYPE_RANK = { "Incident Report": 0, "Recall / FSN": 1, "Field Safety Notice": 1, "Recall": 2, "Scientific Publication": 3 };
+let groupOf = [], idIndex = new Map(), linkedHiddenN = 0;
 const AWAIT = "Awaiting LLM analysis";
 const MUTED = new Set([AWAIT, "No medical device", "Not classified", "Not stated", "Unknown", "No device involved",
-  "No device involved (scanner only)", "No device (scanner only)"]);
+  "No device involved (scanner only)", "No device (scanner only)", "Not a publication"]);
 
 // Hazard identity colours: fixed order from the validated palette, greys for the non-data states.
 const HAZ_ORDER = ["Malfunction", "Heating", "Mechanical (Force/Torque)", "Others", "Not classified", AWAIT];
 const HAZ_COLOR = { "Malfunction": "var(--s1)", "Heating": "var(--s2)", "Mechanical (Force/Torque)": "var(--s3)",
-  "Others": "var(--s4)", "Not classified": "var(--muted-1)", [AWAIT]: "var(--muted-2)" };
+  "Others": "var(--s4)", "Not classified": "var(--muted-1)", [AWAIT]: "var(--muted-2)", [PUB_SERIES]: "var(--pub)" };
 const OUTCOME_ORDER = ["Fatal", "Irreversible Harm", "Reversible Harm", "Minor Reversible Harm", "No Harm", "Unknown", AWAIT];
 const DCLASS_ORDER = ["Active Implant", "Non-Active Implant", "Active Non-Implanted", "Non-Active Non-Implanted",
   "No device (scanner only)", "Not classified", AWAIT];
@@ -25,6 +35,7 @@ const STATUS_ORDER = ["MRI-related", "Not MRI-related"];
 // Records awaiting LLM analysis are not shown in filters, charts or the list (Thomas, 2026-12-10); only their count is.
 // These dimensions come from the source itself, so they also narrow that count.
 const SOURCE_DIMS = new Set(["source", "type", "country", "manufacturer"]);
+const isPub = r => r[C.RT] === pubCode;
 let awaitingN = 0, awaitCode = -1, analysedTotal = 0;
 
 let regionNames = null;
@@ -40,6 +51,7 @@ const DIMS = [
   { key: "status", label: "MRI relevance", col: C.STAT, dict: "status", order: STATUS_ORDER },
   { key: "source", label: "Source", col: C.SRC, dict: "source" },
   { key: "type", label: "Record type", col: C.RT, dict: "recordType" },
+  { key: "study", label: "Study type", col: C.STUDY, dict: "studyType", order: STUDY_ORDER },
   { key: "country", label: "Country", col: C.CTRY, dict: "country", fmt: countryName, search: true },
   { key: "manufacturer", label: "Manufacturer", col: C.MANU, dict: "manufacturer", search: true },
   { key: "deviceClass", label: "Device class", col: C.DCLS, dict: "deviceClass", order: DCLASS_ORDER },
@@ -51,7 +63,7 @@ const DIM = Object.fromEntries(DIMS.map(d => [d.key, d]));
 
 let D = null;              // loaded dataset
 let hay = [];              // lowercase search text per row
-const state = { sel: {}, q: "", showPending: false, preset: "all", d0: "", d1: "", sort: "date", dir: -1, page: 0 };
+const state = { sel: {}, q: "", showPending: false, showLinked: false, preset: "all", d0: "", d1: "", sort: "date", dir: -1, page: 0 };
 let dkey = [], dprec = [];   // per row: comparable date (YYYY-MM-DD, missing parts = 01) and its precision (y/m/d)
 
 // Time frame presets: from-date relative to today, open end.
@@ -111,14 +123,19 @@ async function load() {
   const res = await fetch("data/incidents.json", { cache: "no-cache" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   D = await res.json();
+  if (!D.dicts.studyType) { D.dicts.studyType = ["Not a publication"]; for (const r of D.rows) r[C.STUDY] = 0; }
+  pubCode = codeOf("recordType", PUB);
+  buildGroups();
   for (const r of D.rows) { const [k, p] = rowDate(r); dkey.push(k); dprec.push(p); }
   awaitCode = codeOf("status", AWAIT);
   analysedTotal = D.rows.reduce((n, r) => n + (r[C.STAT] !== awaitCode), 0);
-  hay = D.rows.map(r => [r[C.ID], r[C.DEV], r[C.MRAW], D.dicts.manufacturer[r[C.MANU]], r[C.SUM], r[C.DBID]]
+  hay = D.rows.map(r => [r[C.ID], r[C.DEV], r[C.MRAW], D.dicts.manufacturer[r[C.MANU]], r[C.SUM], r[C.DBID], r[C.TITLE]]
     .filter(Boolean).join(" \u0001 ").toLowerCase());
   const exported = new Date(D.exported);
   document.getElementById("asof").textContent =
-    `${fmt(D.rows.length)} records from ${D.dicts.source.length} regulator databases · data updated ${exported.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+    `${fmt(D.rows.reduce((n, r) => n + !isPub(r), 0))} records from ${D.dicts.source.filter(s => !/^PubMed/.test(s)).length} regulator databases`
+    + (pubCode >= 0 ? ` · ${fmt(D.rows.reduce((n, r) => n + isPub(r), 0))} scientific publications (kept separate)` : "")
+    + ` · data updated ${exported.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
   document.getElementById("footMeta").textContent = `Data export: ${D.exported}.`;
   for (const d of DIMS) state.sel[d.key] = new Set();
   readHash(true);
@@ -129,17 +146,36 @@ async function load() {
   if (id) { const i = D.rows.findIndex(r => r[C.ID] === id); if (i >= 0) openDetail(i); }
 }
 
+function buildGroups() {
+  // union-find over linked ids; group id = index of the root row
+  D.rows.forEach((r, i) => idIndex.set(r[C.ID], i));
+  const parent = D.rows.map((_, i) => i);
+  const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  D.rows.forEach((r, i) => { for (const id of r[C.LINKED] || []) { const j = idIndex.get(id); if (j != null) parent[find(i)] = find(j); } });
+  groupOf = D.rows.map((r, i) => (r[C.LINKED] && r[C.LINKED].length ? find(i) : -1));
+}
+function rankOf(i) {
+  const r = D.rows[i], t = TYPE_RANK[D.dicts.recordType[r[C.RT]]];
+  return [t == null ? 9 : t, r[C.RDATE] || "9999", r[C.ID]];
+}
+function better(a, b) {   // true if row a should represent the group instead of row b
+  const x = rankOf(a), y = rankOf(b);
+  for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return x[k] < y[k];
+  return false;
+}
+
 // ------------------------------------------------------------------ URL state
 function writeHash() {
   const p = new URLSearchParams();
   if (state.q) p.set("q", state.q);
   if (state.showPending) p.set("pending", "1");
+  if (state.showLinked) p.set("linked", "1");
   if (state.preset !== "all" && state.preset !== "custom") p.set("time", state.preset);
   else if (state.preset === "custom") { if (state.d0) p.set("from", state.d0); if (state.d1) p.set("to", state.d1); }
   for (const d of DIMS) {
     const s = state.sel[d.key];
-    if (d.key === "status" && isDefaultStatus(s)) continue;
-    if (d.key === "status" && s.size === 0) { p.set("status", "all"); continue; }
+    if (isDefault(d.key, s)) continue;
+    if (s.size === 0 && defaultSel(d.key).size) { p.set(d.key, "all"); continue; }
     if (s.size) p.set(d.key, [...s].map(c => D.dicts[d.dict][c]).join("|"));
   }
   const id = new URLSearchParams(location.hash.slice(1)).get("id");
@@ -149,11 +185,17 @@ function writeHash() {
 function defaultStatus() {
   return new Set(["MRI-related"].map(v => codeOf("status", v)).filter(c => c >= 0));
 }
-function isDefaultStatus(s) { const d = defaultStatus(); return s.size === d.size && [...d].every(c => s.has(c)); }
+function defaultType() {   // every record type except scientific publications
+  return pubCode < 0 ? new Set() : new Set(D.dicts.recordType.map((_, c) => c).filter(c => c !== pubCode));
+}
+function defaultSel(key) { return key === "status" ? defaultStatus() : key === "type" ? defaultType() : new Set(); }
+function isDefault(key, s) { const d = defaultSel(key); return d.size > 0 && s.size === d.size && [...d].every(c => s.has(c)); }
+function isDefaultStatus(s) { return isDefault("status", s); }
 function readHash(initial) {
   const p = new URLSearchParams(location.hash.slice(1));
   state.q = p.get("q") || "";
   state.showPending = p.get("pending") === "1";
+  state.showLinked = p.get("linked") === "1";
   const tp = p.get("time"), f = p.get("from") || "", to = p.get("to") || "";
   const okDate = v => /^\d{4}(-\d{2}-\d{2})?$/.test(v) ? (v.length === 4 ? null : v) : "";
   if (tp && presetRange(tp)) { state.preset = tp; [state.d0, state.d1] = presetRange(tp); }
@@ -166,7 +208,7 @@ function readHash(initial) {
   for (const d of DIMS) {
     const v = p.get(d.key);
     state.sel[d.key] = new Set();
-    if (d.key === "status" && !v) { state.sel.status = defaultStatus(); continue; }
+    if (!v) { state.sel[d.key] = defaultSel(d.key); continue; }
     if (!v || v === "all") continue;
     for (const name of v.split("|")) { const c = codeOf(d.dict, name); if (c >= 0) state.sel[d.key].add(c); }
   }
@@ -202,6 +244,22 @@ function compute() {
       for (const d of DIMS) dimCounts[d.key][r[d.col]]++;
     } else if (fails === 1) {
       dimCounts[failed.key][r[failed.col]]++;
+    }
+  }
+  // linked records: keep one record per group among the matched rows, unless the tick box shows all
+  linkedHiddenN = 0;
+  if (!state.showLinked) {
+    const best = new Map();
+    for (const i of matched) { const g = groupOf[i]; if (g >= 0 && (!best.has(g) || better(i, best.get(g)))) best.set(g, i); }
+    if (best.size) {
+      matched = matched.filter(i => {
+        const g = groupOf[i];
+        if (g < 0 || best.get(g) === i) return true;
+        linkedHiddenN++;
+        if (rows[i][C.STAT] === awaitCode) awaitingN--;
+        for (const d of DIMS) dimCounts[d.key][rows[i][d.col]]--;
+        return false;
+      });
     }
   }
 }
@@ -268,7 +326,7 @@ function buildFilters() {
   reset.addEventListener("click", () => {
     state.q = ""; state.preset = "all"; state.d0 = state.d1 = ""; state.page = 0;
     document.getElementById("q").value = ""; syncTime();
-    for (const d of DIMS) state.sel[d.key] = d.key === "status" ? defaultStatus() : new Set();
+    for (const d of DIMS) state.sel[d.key] = defaultSel(d.key);
     update();
   });
 }
@@ -319,11 +377,12 @@ function renderSummaries() {
     const o = msEls[d.key], sel = state.sel[d.key];
     let txt;
     if (d.key === "status" && isDefaultStatus(sel)) txt = "MRI-related";
+    else if (d.key === "type" && isDefault("type", sel)) txt = "Regulator records";
     else if (!sel.size) txt = "All";
     else if (sel.size === 1) txt = label(d, [...sel][0]);
     else txt = `${sel.size} selected`;
     o.sum.textContent = `${d.label}: ${txt}`;
-    o.det.classList.toggle("active", sel.size > 0 && !(d.key === "status" && isDefaultStatus(sel)));
+    o.det.classList.toggle("active", sel.size > 0 && !isDefault(d.key, sel));
     if (o.det.open) { const list = o.panel.lastChild; if (list) renderOptions(d, list); }
   }
 }
@@ -358,7 +417,8 @@ function buildLayout() {
   add("area", "Area of use", "Body system the involved device is used in. Combine with Device class, e.g. Active implant + Neurological.");
   add("hazard", "Category", "What happened to or with the device. Click a bar to filter.");
   add("outcome", "Patient outcome", "As stated or inferred from the report text.");
-  add("source", "Source database", "Field safety notices and incident reports by regulator.");
+  add("source", "Source database", "Field safety notices and incident reports by regulator; PubMed for scientific publications.");
+  add("study", "Scientific publications by study type", "Shown only when publications are selected (Record type). Studies and case reports, not regulator reports.");
   add("country", "Top countries", "Country where the event happened, or of the reporter.", true);
   const list = h("section", { class: "card wide list", id: "list", "aria-label": "Incident list" });
   main.append(list);
@@ -378,18 +438,30 @@ function update() {
 
 function renderTiles() {
   const rows = D.rows, st = D.dicts.status, out = D.dicts.outcome;
-  let yes = 0, serious = 0;
+  let yes = 0, serious = 0, pubs = 0, pubYes = 0, pubCases = 0;
   for (const i of matched) {
+    if (isPub(rows[i])) {   // publications never count as incidents
+      pubs++;
+      if (st[rows[i][C.STAT]] === "MRI-related") pubYes++;
+      if (/^Case (Report|Series)$/.test(D.dicts.studyType[rows[i][C.STUDY]])) pubCases++;
+      continue;
+    }
     const s = st[rows[i][C.STAT]], o = out[rows[i][C.OUT]];
     if (s === "MRI-related") yes++;
     if (o === "Fatal" || o === "Irreversible Harm") serious++;
   }
   const tile = (lab, val, sub, hero) => h("div", { class: `tile${hero ? " hero" : ""}` },
     h("div", { class: "label", text: lab }), h("div", { class: "value", text: fmt(val) }), sub ? h("div", { class: "sub", text: sub }) : null);
-  document.getElementById("tiles").replaceChildren(
-    tile("Records shown", matched.length, state.showPending ? `of ${fmt(rows.length)} in the database` : `of ${fmt(analysedTotal)} analysed records`, true),
-    tile("Confirmed MRI-related", yes, `${pct(yes, matched.length)} of records shown`),
-    tile("Fatal or irreversible harm", serious, `${pct(serious, matched.length)} of records shown`));
+  if (pubs && pubs === matched.length) document.getElementById("tiles").replaceChildren(
+    tile("Scientific publications shown", pubs, "studies and case reports, not incident reports", true),
+    tile("About MRI safety", pubYes, `${pct(pubYes, pubs)} of publications shown`),
+    tile("Published clinical cases", pubCases, "case reports and case series"));
+  else document.getElementById("tiles").replaceChildren(
+    tile("Records shown", matched.length, pubs
+      ? `${fmt(matched.length - pubs)} regulator records + ${fmt(pubs)} scientific publications`
+      : state.showPending ? `of ${fmt(rows.length)} in the database` : `of ${fmt(analysedTotal)} analysed records`, true),
+    tile("Confirmed MRI-related reports", yes, `${pct(yes, matched.length - pubs)} of regulator records shown${pubs ? "; publications not counted" : ""}`),
+    tile("Fatal or irreversible harm", serious, `${pct(serious, matched.length - pubs)} of regulator records shown${pubs ? "; publications not counted" : ""}`));
   const n = document.getElementById("notice");
   const cb = h("input", { type: "checkbox", id: "showPending" });
   cb.checked = state.showPending;
@@ -400,8 +472,33 @@ function renderTiles() {
     : [h("b", { text: `${fmt(awaitingN)} further records are awaiting LLM analysis` }),
        " and are not shown. They appear here once analysed; the analysis runs every night."];
   n.hidden = false;
-  n.replaceChildren(h("div", {}, ...text),
-    h("label", { class: "pending-toggle" }, cb, " Also show records not yet analysed by the LLM"));
+  const kids = [h("div", {}, ...text), h("label", { class: "pending-toggle" }, cb, " Also show records not yet analysed by the LLM")];
+  const nLinked = linkedHiddenN + (state.showLinked ? matched.reduce((n, i) => n + (groupOf[i] >= 0), 0) : 0);
+  if (nLinked || state.showLinked) {
+    const lb = h("input", { type: "checkbox", id: "showLinked" });
+    lb.checked = state.showLinked;
+    lb.addEventListener("change", () => { state.showLinked = lb.checked; state.page = 0; update(); });
+    kids.push(h("div", { class: "linknote" },
+      state.showLinked
+        ? [h("span", { class: "linkbadge", text: "Linked" }), h("b", { text: ` ${fmt(nLinked)} of the records shown are linked` }),
+           " to another record that very likely describes the same incident or field action (e.g. the same notice published by two regulators). They are all counted now."]
+        : [h("span", { class: "linkbadge", text: "Linked" }), h("b", { text: ` ${fmt(linkedHiddenN)} linked duplicate records are not counted.` }),
+           " They very likely describe the same incident or field action as a record shown (checked strictly: any doubt keeps records separate)."],
+      h("label", { class: "pending-toggle" }, lb, " Also show linked duplicate records")));
+  }
+  if (pubCode >= 0) {
+    const showPubs = () => { state.sel.type.add(pubCode); state.page = 0; update(); };
+    const onlyPubs = () => { state.sel.type = new Set([pubCode]); state.page = 0; update(); };
+    const hidden = state.sel.type.size && !state.sel.type.has(pubCode) ? dimCounts.type[pubCode] : 0;
+    if (pubs) kids.push(h("div", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
+      h("b", { text: ` ${fmt(pubs)} scientific publications are included.` }),
+      " They are studies, case reports, reviews and conference abstracts (PubMed, ISMRM), not regulator reports: they are never added to the incident tiles, are drawn in purple, and a published case may also appear as a regulator report."));
+    else if (hidden) kids.push(h("div", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
+      ` ${fmt(hidden)} matching scientific publications (PubMed, ISMRM) are kept separate from the incident data. `,
+      h("button", { type: "button", class: "linkbtn", onclick: showPubs, text: "Add them" }), " or ",
+      h("button", { type: "button", class: "linkbtn", onclick: onlyPubs, text: "show publications only" }), "."));
+  }
+  n.replaceChildren(...kids);
 }
 
 // ------------------------------------------------------------------ tooltip
@@ -425,20 +522,27 @@ function hideTip() { tip().style.display = "none"; }
 function renderCharts() {
   if (!D) return;
   renderYears();
-  const dims = { deviceClass: "deviceClass", area: "area", hazard: "hazard", outcome: "outcome", source: "source", country: "country" };
+  const dims = { deviceClass: "deviceClass", area: "area", hazard: "hazard", outcome: "outcome", source: "source", study: "study", country: "country" };
+  let pubsShown = 0;
+  for (const i of matched) if (isPub(D.rows[i])) pubsShown++;
   for (const [card, dk] of Object.entries(dims)) {
     const d = DIM[dk], cnt = dimCounts[dk];
+    if (card === "study") { cards.study.card.hidden = !pubsShown; if (!pubsShown) continue; }
     let codes = dimCodes(d).filter(c => cnt[c] > 0 || state.sel[dk].has(c));
     let other = 0;
     const top = card === "country" || card === "manufacturer" ? 12 : 99;
     if (codes.length > top) { for (const c of codes.slice(top)) other += cnt[c]; codes = codes.slice(0, top); }
     const items = codes.map(c => ({ code: c, name: label(d, c), value: cnt[c],
-      color: dk === "hazard" ? HAZ_COLOR[D.dicts.hazard[c]] : dk === "deviceClass" && DCLASS_COLOR[D.dicts.deviceClass[c]] ? DCLASS_COLOR[D.dicts.deviceClass[c]] : (D.dicts[d.dict][c] === AWAIT ? "var(--muted-2)" : MUTED.has(D.dicts[d.dict][c]) ? "var(--muted-1)" : "var(--s1)") }));
+      color: dk === "study" && !MUTED.has(D.dicts.studyType[c]) && D.dicts.studyType[c] !== AWAIT ? "var(--pub)"
+        : dk === "source" && /^PubMed/.test(D.dicts.source[c]) ? "var(--pub)"
+        : dk === "type" && c === pubCode ? "var(--pub)"
+        : dk === "hazard" ? HAZ_COLOR[D.dicts.hazard[c]] : dk === "deviceClass" && DCLASS_COLOR[D.dicts.deviceClass[c]] ? DCLASS_COLOR[D.dicts.deviceClass[c]] : (D.dicts[d.dict][c] === AWAIT ? "var(--muted-2)" : MUTED.has(D.dicts[d.dict][c]) ? "var(--muted-1)" : "var(--s1)") }));
     if (other) items.push({ code: null, name: `Other ${dk === "country" ? "countries" : "manufacturers"}`, value: other, color: "var(--muted-1)" });
     const c = cards[card];
     const total = items.reduce((a, it) => a + it.value, 0);
     for (const it of items) it.share = total ? 100 * it.value / total : 0;
-    const totalLine = h("p", { class: "total", text: `Total: ${fmt(total)} records` });
+    const totalLine = h("p", { class: "total", text: card === "study" ? `Total: ${fmt(total)} publications`
+      : `Total: ${fmt(total)} records${pubsShown && card !== "source" ? ` (incl. ${fmt(pubsShown)} scientific publications)` : ""}` });
     if (c.table) c.body.replaceChildren(totalLine, itemsTable(d.label, items));
     else c.body.replaceChildren(totalLine, barChart(c.body.clientWidth || 500, items, dk, dk === "deviceClass" ? areaSplit : null));
   }
@@ -521,10 +625,10 @@ function renderYears() {
     if (!k0 || (monthly && dprec[i] === "y")) { undated++; continue; }
     const b = monthly ? k0.slice(0, 7) : +k0.slice(0, 4);
     if (!by.has(b)) by.set(b, {});
-    const o = by.get(b), k = hz[rows[i][C.HAZ]];
+    const o = by.get(b), k = isPub(rows[i]) ? PUB_SERIES : hz[rows[i][C.HAZ]];
     o[k] = (o[k] || 0) + 1;
   }
-  const series = HAZ_ORDER.filter(s => [...by.values()].some(o => o[s]));
+  const series = [...HAZ_ORDER, PUB_SERIES].filter(s => [...by.values()].some(o => o[s]));
   const buckets = [];
   if (monthly) {
     let y = +lo.slice(0, 4), m = +lo.slice(5, 7);
@@ -540,8 +644,11 @@ function renderYears() {
   const bLabel = b => monthly ? `${MON[+b.slice(5, 7) - 1]} ${b.slice(0, 4)}` : String(b);
   const h2 = c.card.querySelector("h2"), hint = c.card.querySelector(".hint");
   h2.textContent = monthly ? "Records per month, by category" : "Records per year, by category";
-  hint.textContent = `Date of the event (else the date reported).${monthly ? "" : " Click a year to zoom into it."} Click a legend entry to filter by category.`;
+  hint.textContent = `Date of the event (else the date reported; publications: date published).${monthly ? "" : " Click a year to zoom into it."} Click a legend entry to filter by category.`;
   const legend = h("div", { class: "legend" }, series.map(s => {
+    if (s === PUB_SERIES) return h("button", { type: "button", title: "Scientific publications are not incident reports: shown as their own series",
+      onclick: () => { state.sel.type = new Set([pubCode]); state.page = 0; update(); } },
+      h("span", { class: "sw", style: `background:${HAZ_COLOR[s]}` }), `${s} (not incidents)`);
     const code = codeOf("hazard", s), sel = state.sel.hazard, off = sel.size && !sel.has(code);
     return h("button", { type: "button", class: off ? "off" : "", "aria-pressed": sel.has(code) ? "true" : "false",
       onclick: e => toggleSel("hazard", code, !(e.ctrlKey || e.metaKey || e.shiftKey)) },
@@ -622,10 +729,27 @@ function renderList() {
     const r = rows[i];
     const pill = (v) => h("span", { class: `pill${v === AWAIT ? " await" : ""}`, text: v === AWAIT ? "Awaiting LLM" : v });
     const manu = D.dicts.manufacturer[r[C.MANU]];
+    if (isPub(r)) {
+      const st = D.dicts.studyType[r[C.STUDY]];
+      body.append(h("tr", { class: "pub", tabindex: 0, onclick: () => openDetail(i), onkeydown: e => { if (e.key === "Enter") openDetail(i); } },
+        h("td", { class: "date", text: r[C.IDATE] || r[C.RDATE] || "–" }),
+        h("td", {}, h("div", { class: "dev" }, h("span", { class: "pubbadge", text: st === AWAIT ? "Scientific" : `Scientific · ${st}` }), " ", r[C.TITLE] || "Untitled publication"),
+          h("div", { class: "man" }, [r[C.DEV], MUTED.has(manu) ? null : manu].filter(Boolean).join(" · ") || "Device not stated",
+            r[C.LINKED] ? h("span", { class: "linkbadge small", text: `Linked ${r[C.LINKED].length + 1}` }) : null),
+          r[C.SUM] ? h("div", { class: "summ", text: r[C.SUM] }) : null),
+        h("td", { class: "col-hide", text: D.dicts.source[r[C.SRC]] }),
+        h("td", { class: "col-hide", text: countryName(D.dicts.country[r[C.CTRY]]) }),
+        h("td", { class: "col-hide" }, pill(DCLASS_SHORT[D.dicts.deviceClass[r[C.DCLS]]] || D.dicts.deviceClass[r[C.DCLS]])),
+        h("td", { class: "col-hide" }, pill(D.dicts.area[r[C.AREA]])),
+        h("td", {}, pill(D.dicts.hazard[r[C.HAZ]])),
+        h("td", { class: "col-hide" }, pill(D.dicts.outcome[r[C.OUT]]))));
+      continue;
+    }
     const tr = h("tr", { tabindex: 0, onclick: () => openDetail(i), onkeydown: e => { if (e.key === "Enter") openDetail(i); } },
       h("td", { class: "date", text: r[C.IDATE] || r[C.RDATE] || "–" }),
       h("td", {}, h("div", { class: "dev", text: r[C.DEV] || "Device not stated" }),
-        h("div", { class: "man", text: `${manu}${r[C.MRAW] && r[C.MRAW].toLowerCase() !== manu.toLowerCase() && !MUTED.has(manu) ? ` (${r[C.MRAW]})` : ""} · ${D.dicts.recordType[r[C.RT]]}` }),
+        h("div", { class: "man" }, `${manu}${r[C.MRAW] && r[C.MRAW].toLowerCase() !== manu.toLowerCase() && !MUTED.has(manu) ? ` (${r[C.MRAW]})` : ""} · ${D.dicts.recordType[r[C.RT]]}`,
+          r[C.LINKED] ? h("span", { class: "linkbadge small", title: "Very likely the same incident or field action as another record", text: `Linked ${r[C.LINKED].length + 1}` }) : null),
         r[C.SUM] ? h("div", { class: "summ", text: r[C.SUM] }) : null),
       h("td", { class: "col-hide", text: D.dicts.source[r[C.SRC]] }),
       h("td", { class: "col-hide", text: countryName(D.dicts.country[r[C.CTRY]]) }),
@@ -640,8 +764,8 @@ function renderList() {
     h("span", {},
       h("button", { type: "button", disabled: state.page === 0 ? "" : null, onclick: () => { state.page--; renderList(); } }, "Previous"), " ",
       h("button", { type: "button", disabled: state.page >= pages - 1 ? "" : null, onclick: () => { state.page++; renderList(); } }, "Next")));
-  el.replaceChildren(h("div", { class: "card-head" }, h("h2", { text: "Incidents" })),
-    h("p", { class: "hint", text: "Newest first. Click a row for the summary, all fields and the original report." }),
+  el.replaceChildren(h("div", { class: "card-head" }, h("h2", { text: "Records" })),
+    h("p", { class: "hint", text: "Newest first. Click a row for the summary, all fields and the original report. Scientific publications are marked in purple." }),
     h("div", { style: "overflow-x:auto" }, h("table", {}, h("thead", {}, head), body)), pager);
 }
 
@@ -652,8 +776,9 @@ async function shard(n) {
 }
 async function openDetail(i) {
   const r = D.rows[i], dlg = document.getElementById("detail"), body = document.getElementById("dBody");
-  const src = D.dicts.source[r[C.SRC]], isPmda = /JAMDER/.test(src);
-  document.getElementById("dTitle").textContent = r[C.DEV] || "Device not stated";
+  const src = D.dicts.source[r[C.SRC]], isPmda = /JAMDER/.test(src), pub = isPub(r);
+  document.getElementById("dTitle").textContent = pub ? (r[C.TITLE] || "Untitled publication") : (r[C.DEV] || "Device not stated");
+  dlg.classList.toggle("pub", pub);
   document.getElementById("dSrc").textContent = `${src} · ${D.dicts.recordType[r[C.RT]]} · ${r[C.DBID] || r[C.ID]}`;
   const summary = r[C.SUM]
     ? h("p", { class: "summary", text: r[C.SUM] })
@@ -664,24 +789,52 @@ async function openDetail(i) {
     if (flag === "n/a") flag = null; dl.append(h("dt", { text: k }), h("dd", {}, String(v), flag ? h("span", { class: "srcflag", text: flag }) : null)); };
   const links = h("div", {});
   if (r[C.LINK]) {
-    links.append(h("a", { class: "btn", href: r[C.LINK], target: "_blank", rel: "noopener noreferrer", text: "Open original report ↗" }));
+    links.append(h("a", { class: "btn", href: r[C.LINK], target: "_blank", rel: "noopener noreferrer", text: pub ? "Open on PubMed ↗" : "Open original report ↗" }));
     if (isPmda) links.append(h("p", { class: "hint", text: "PMDA has no page per case; the link opens the JAMDER search. Use the fiscal year and device name to find it." }));
   }
   const pre = h("pre", { text: "Loading original text…" });
   const rat = h("div", {});
-  body.replaceChildren(summary, links, dl, rat, h("h4", { text: "Original report text (unchanged)" }), pre,
-    h("p", { class: "cite", text: isPmda
+  const linked = h("div", {});
+  if (r[C.LINKED]) {
+    const ul = h("ul", { class: "linked" });
+    for (const id of r[C.LINKED]) {
+      const j = idIndex.get(id), o = j != null ? D.rows[j] : null;
+      ul.append(h("li", {}, o
+        ? h("a", { href: "#", onclick: e => { e.preventDefault(); openDetail(j); } },
+            `${D.dicts.source[o[C.SRC]]} · ${D.dicts.recordType[o[C.RT]]} · ${o[C.DBID] || id}${o[C.RDATE] ? ` (${o[C.RDATE]})` : ""}`)
+        : `${id} (not in this export)`));
+    }
+    linked.append(h("div", { class: "linkbox" }, h("h4", {}, h("span", { class: "linkbadge", text: "Linked" }), " Very likely the same incident or field action as"), ul,
+      h("p", { class: "hint", id: "linkWhy", text: "" })));
+  }
+  const pubWarn = pub ? h("p", { class: "pubnote" }, h("span", { class: "pubbadge", text: "Scientific" }),
+    " A scientific publication, not a regulator incident report. It is not counted in the incident figures; the event it describes may also be in a regulator database.") : null;
+  body.replaceChildren(...[pubWarn, summary, links, linked, dl, rat, h("h4", { text: pub ? "Abstract and bibliographic data (the full text is not stored)" : "Original report text (unchanged)" }), pre,
+    h("p", { class: "cite", text: pub
+      ? "Source: PubMed (US National Library of Medicine). Where the paper is open access, the LLM read the full text from PubMed Central. Classifications are automated (LLM) and may be wrong; the paper is the reference."
+      : isPmda
       ? "Source: PMDA JAMDER, medical device malfunction report database of the Pharmaceuticals and Medical Devices Agency (Japan)."
-      : `Source: ${src}. Classifications are automated (LLM) and may be wrong; the original report is the reference.` }));
+      : `Source: ${src}. Classifications are automated (LLM) and may be wrong; the original report is the reference.` })].filter(Boolean));
   const fill = (x) => {
+    if (pub) {
+      row("Study type", D.dicts.studyType[r[C.STUDY]]);
+      row("Authors", x && x.authors);
+      row("Journal", x && x.journal);
+      row("Published", r[C.RDATE]);
+      if (x && x.doi) { dl.append(h("dt", { text: "DOI" }), h("dd", {}, h("a", { href: `https://doi.org/${x.doi}`, target: "_blank", rel: "noopener noreferrer", text: x.doi }))); }
+      row("LLM read", x && x.text_basis);
+      row("Clinical event date", r[C.IDATE] && x && x.incident_date_source !== "Report date" ? r[C.IDATE] : null, x && x.incident_date_source);
+    } else {
     row("Event date", r[C.IDATE], x && x.incident_date_source);
     row("Date reported", r[C.RDATE]);
+    }
     row("Country", countryName(D.dicts.country[r[C.CTRY]]), x && x.country_source);
     row("Manufacturer (involved device)", D.dicts.manufacturer[r[C.MANU]], x && x.manufacturer_source);
     if (r[C.MRAW]) row("Manufacturer as named", r[C.MRAW]);
     row("Device as reported", x && x.reported_device);
     row("Device code", x && x.device_code !== "Not Stated" ? x.device_code : null);
-    row("Source event type", x && x.reported_event_type);
+    row(pub ? "Publication type" : "Source event type", x && x.reported_event_type);
+    if (x && x.record_type && x.record_type !== D.dicts.recordType[r[C.RT]] && !pub) row("Record type in database", x.record_type);
     row("MRI relevance", D.dicts.status[r[C.STAT]]);
     row("Incident class", D.dicts.category[r[C.CAT]]);
     row("Device class", D.dicts.deviceClass[r[C.DCLS]], x && x.device_class_source);
@@ -699,6 +852,8 @@ async function openDetail(i) {
     const s = await shard(Math.floor(i / D.shard));
     const [text, rationale, extras] = s[i % D.shard] || [];
     fill(extras || {});
+    const why = document.getElementById("linkWhy");
+    if (why && extras && extras.linked_rationale) why.textContent = `Why (LLM, strict check): ${extras.linked_rationale.split(" || ").join(" · ")}`;
     if (rationale) rat.replaceChildren(h("h4", { text: "Why the LLM classified it this way" }), h("p", { text: rationale }));
     pre.textContent = text || "No original text stored for this record (coded data or scanned letter).";
   } catch (e) {

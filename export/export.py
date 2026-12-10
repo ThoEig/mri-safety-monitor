@@ -38,7 +38,14 @@ COLS = [
     "category", "device_class", "device_class_source", "area_of_use", "area_of_use_source", "incident_category", "patient_outcome", "patient_outcome_source",
     "event_timing", "field_strength_tesla", "body_region", "llm_summary", "llm_rationale", "llm_model",
     "llm_analysed_at",
+    # scientific publications only (record_type "Scientific Publication")
+    "study_type", "doi", "authors", "journal", "text_basis",
+    # linked records (linking.py): ids of records that very likely describe the same incident / field action
+    "linked_records", "linked_rationale",
 ]
+PUBLICATION = "Scientific Publication"
+# Thomas 2026-12-10: recalls and field safety notices are one category on the dashboard (DB keeps both values)
+RECORD_TYPE_SHOWN = {"Recall": "Recall / FSN", "Field Safety Notice": "Recall / FSN"}
 TEXT_COLS = ["original_text", "llm_rationale"]
 
 # Short display names for the source databases. New sources fall back to their full name.
@@ -53,6 +60,9 @@ SOURCE_SHORT = [
     (r"^Brazil ANVISA", "ANVISA (BR)"),
     (r"^Health Canada", "Health Canada (CA)"),
     (r"^Japan PMDA JAMDER", "PMDA JAMDER (JP)"),
+    (r"^PubMed", "PubMed (literature)"),
+    (r"^ISMRM", "ISMRM abstracts (literature)"),
+    (r"^FDA Medical Device Recalls", "FDA Recalls (US)"),
 ]
 
 AWAIT = "Awaiting LLM Analysis"
@@ -202,6 +212,22 @@ def norm(v, missing):
     return v
 
 
+def study_of(r):
+    if r["record_type"] != PUBLICATION:
+        return "Not a publication"
+    v = r.get("study_type")
+    if v == AWAIT:
+        return "Awaiting LLM analysis"
+    return v if v not in EMPTY else "Not classified"
+
+
+def title_of(r):
+    if r["record_type"] != PUBLICATION:
+        return None
+    m = re.match(r"Title: (.*)", r.get("original_text") or "")
+    return m.group(1).strip() if m else None
+
+
 def build(rows):
     dicts: dict[str, list] = {}
     index: dict[str, dict] = {}
@@ -251,7 +277,7 @@ def build(rows):
         out.append([
             r["incident_id"],                                    # 0 id
             enc("source", short_source(r["database_name"])),     # 1
-            enc("recordType", r["record_type"]),                 # 2
+            enc("recordType", RECORD_TYPE_SHOWN.get(r["record_type"], r["record_type"])),  # 2
             r["incident_date"] if r["incident_date"] not in EMPTY else None,  # 3 incident date
             ey or ry,                                            # 4 year (event, else reported)
             r["date_reported"],                                  # 5
@@ -273,12 +299,16 @@ def build(rows):
             r["database_identifier"],                            # 19
             enc("area", {AWAIT: "Awaiting LLM analysis", "N/A": "No medical device"}.get(
                 r["area_of_use"], r["area_of_use"] if r["area_of_use"] not in ("n/a", None) else "Not classified")),  # 20
+            enc("studyType", study_of(r)),                       # 21
+            title_of(r),                                         # 22 paper title (publications only)
+            [x for x in (r.get("linked_records") or "").split("; ") if x] or None,  # 23 linked record ids
         ])
         extras = ({k: r[k] for k in (
                 "database_name", "reported_event_type", "reported_device", "device_code",
                 "incident_date_source", "country_source", "involved_device_source", "device_class_source", "area_of_use_source",
                 "patient_outcome_source", "field_strength_tesla", "body_region",
-                "llm_model", "llm_analysed_at", "link_verified") if r[k] not in (None, AWAIT)}
+                "llm_model", "llm_analysed_at", "link_verified",
+                "doi", "authors", "journal", "text_basis", "linked_rationale", "record_type") if r.get(k) not in (None, AWAIT, "Not Stated")}
             | {"manufacturer_source": manu_src})
         texts.append([r.get("original_text"), r["llm_rationale"] if r["llm_rationale"] not in (AWAIT, "n/a") else None, extras])
     return dicts, out, texts
