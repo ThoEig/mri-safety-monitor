@@ -1,15 +1,15 @@
 """Group the many spellings of a manufacturer under one display name, for the
 dashboard's filter and chart. The name as stated in the source is kept too.
 
-Rules match on the company name in the string; acquisitions are not merged
-(St. Jude Medical stays separate from Abbott), except renamings of the same
-company (Toshiba Medical -> Canon Medical, Stimwave -> Curonix).
+Rules match on the company name in the string; acquisitions are not merged,
+except St. Jude Medical -> Abbott (Thomas, 2026-12-10; the pipeline does the same)
+and renamings of the same company (Toshiba Medical -> Canon Medical, Stimwave -> Curonix).
 Add a line to RULES when a new spelling shows up."""
 import re
 
 RULES = [
     (r"medtronic|^mdt\b|sofamor danek|warsaw orthop", "Medtronic"),
-    (r"st\.? ?jude", "St. Jude Medical"),
+    (r"st\.? ?jude", "Abbott"),
     (r"abbott", "Abbott"),
     (r"boston scientific", "Boston Scientific"),
     (r"c\.? ?r\.? bard|^bard\b|davol", "C.R. Bard"),

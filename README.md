@@ -8,7 +8,7 @@ A nightly job exports the table to JSON files and deploys the site; the browser 
   - `site/data/incidents.json`: one compact, dictionary-encoded record per incident (~13 MB, ~2 MB gzipped)
   - `site/data/text/NNNN.json`: original report text, LLM rationale and detail fields, 400 records per file, loaded only when a record is opened
   - `site/data/meta.json`: export time and counts per source
-- `export/manufacturers.py`: groups spellings of a manufacturer under one name for the filter and chart (the name as stated stays visible). Add a rule when a new spelling shows up.
+- `export/manufacturers.py`: groups spellings of a manufacturer under one name for the filter (the name as stated stays visible). St. Jude Medical counts as Abbott; other acquisitions are not merged. Add a rule when a new spelling shows up.
 - `site/`: plain HTML/CSS/JS, no build step, no external libraries. Filters, charts, list and detail all run on the exported JSON. Filter state is kept in the URL, so a filtered view can be shared as a link.
 - `.github/workflows/nightly.yml`: daily 05:17 UTC (and on every push / manual run): export, then deploy to GitHub Pages.
 
