@@ -540,6 +540,8 @@ function renderCharts() {
   for (const [card, dk] of Object.entries(dims)) {
     const d = DIM[dk], cnt = dimCounts[dk];
     if (card === "study") { cards.study.card.hidden = !pubsShown; if (!pubsShown) continue; }
+    // no empty slot in the 2-column grid: Source database spans the row when the study-type chart is hidden
+    if (card === "source") cards.source.card.classList.toggle("wide", !pubsShown);
     let codes = dimCodes(d).filter(c => cnt[c] > 0 || state.sel[dk].has(c));
     let other = 0;
     const top = card === "country" || card === "manufacturer" ? 12 : 99;
