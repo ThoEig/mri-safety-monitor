@@ -327,6 +327,7 @@ const cards = {};
 function buildLayout() {
   const main = document.getElementById("main");
   main.replaceChildren();
+  main.append(h("div", { class: "notice", id: "notice", hidden: true }));
   main.append(h("div", { class: "tiles", id: "tiles" }));
   const grid = h("div", { class: "grid" });
   main.append(grid);
@@ -375,8 +376,11 @@ function renderTiles() {
   document.getElementById("tiles").replaceChildren(
     tile("Records shown", matched.length, `of ${fmt(analysedTotal)} analysed records`, true),
     tile("Confirmed MRI-related", yes, `${pct(yes, matched.length)} of records shown`),
-    tile("Fatal or irreversible harm", serious, `${pct(serious, matched.length)} of records shown`),
-    tile("Awaiting LLM analysis", awaitingN, "keyword matches not yet analysed, not shown here"));
+    tile("Fatal or irreversible harm", serious, `${pct(serious, matched.length)} of records shown`));
+  const n = document.getElementById("notice");
+  n.hidden = !awaitingN;
+  n.replaceChildren(h("b", { text: `${fmt(awaitingN)} further records are awaiting LLM analysis` }),
+    " and are not shown yet. They appear here once analysed; the analysis runs every night.");
 }
 
 // ------------------------------------------------------------------ tooltip
@@ -411,8 +415,11 @@ function renderCharts() {
       color: dk === "hazard" ? HAZ_COLOR[D.dicts.hazard[c]] : (D.dicts[d.dict][c] === AWAIT ? "var(--muted-2)" : MUTED.has(D.dicts[d.dict][c]) ? "var(--muted-1)" : "var(--s1)") }));
     if (other) items.push({ code: null, name: `Other ${dk === "country" ? "countries" : "manufacturers"}`, value: other, color: "var(--muted-1)" });
     const c = cards[card];
-    if (c.table) c.body.replaceChildren(itemsTable(d.label, items));
-    else c.body.replaceChildren(barChart(c.body.clientWidth || 500, items, dk, card === "implant" ? implantSplit : null));
+    const total = items.reduce((a, it) => a + it.value, 0);
+    for (const it of items) it.share = total ? 100 * it.value / total : 0;
+    const totalLine = h("p", { class: "total", text: `Total: ${fmt(total)} records` });
+    if (c.table) c.body.replaceChildren(totalLine, itemsTable(d.label, items));
+    else c.body.replaceChildren(totalLine, barChart(c.body.clientWidth || 500, items, dk, card === "implant" ? implantSplit : null));
   }
 }
 
@@ -425,13 +432,16 @@ function implantSplit(item) {
   return Object.entries(counts).filter(([k]) => k !== name).map(([k, v]) => [null, fmt(v), k]);
 }
 
-function itemsTable(head, items, extraCols) {
-  const tb = h("tbody", {}, items.map(it => h("tr", {}, h("td", { text: it.name }), h("td", { class: "num", text: fmt(it.value) }))));
-  return h("table", { class: "chart-table" }, h("thead", {}, h("tr", {}, h("th", { text: head }), h("th", { class: "num", text: "Records" }))), tb);
+function shareText(v) { return v > 0 && v < 1 ? "<1%" : `${v.toFixed(v >= 10 || v === 0 ? 0 : 1)}%`; }
+function itemsTable(head, items) {
+  const tb = h("tbody", {}, items.map(it => h("tr", {}, h("td", { text: it.name }), h("td", { class: "num", text: fmt(it.value) }),
+    h("td", { class: "num", text: shareText(it.share) }))));
+  return h("table", { class: "chart-table" }, h("thead", {}, h("tr", {}, h("th", { text: head }), h("th", { class: "num", text: "Records" }),
+    h("th", { class: "num", text: "Share" }))), tb);
 }
 
 function barChart(width, items, dimKey, extraTip) {
-  const rowH = 28, barH = 14, labW = Math.min(220, Math.max(110, width * 0.38)), valW = 56;
+  const rowH = 28, barH = 14, labW = Math.min(220, Math.max(110, width * 0.38)), valW = 104;
   const plotW = Math.max(60, width - labW - valW);
   const max = Math.max(1, ...items.map(i => i.value));
   const H = items.length * rowH + 4;
@@ -448,10 +458,10 @@ function barChart(width, items, dimKey, extraTip) {
     const r = Math.min(4, w);
     if (w > 0) g.append(h("svg:path", { class: "bar", style: `fill:${it.color}`,
       d: `M${labW},${by}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${barH - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - r}z` }));
-    g.append(h("svg:text", { x: labW + w + 6, y: y + rowH / 2 + 4, text: compact(it.value) }));
+    g.append(h("svg:text", { x: labW + w + 6, y: y + rowH / 2 + 4 }, h("svg:tspan", { class: "lbl", text: fmt(it.value) }), h("svg:tspan", { dx: 6, text: shareText(it.share) })));
     const hit = h("svg:rect", { class: "hit", x: 0, y, width, height: rowH, tabindex: it.code != null ? 0 : null, role: it.code != null ? "button" : null,
       "aria-label": `${it.name}: ${fmt(it.value)} records${it.code != null ? ". Press to filter" : ""}` });
-    const tipRows = () => [[it.color, fmt(it.value), "records"], ...(extraTip ? extraTip(it) : [])];
+    const tipRows = () => [[it.color, fmt(it.value), `records (${shareText(it.share)})`], ...(extraTip ? extraTip(it) : [])];
     hit.addEventListener("pointermove", e => showTip(e, it.name, tipRows()));
     hit.addEventListener("focus", e => showTip(e, it.name, tipRows()));
     hit.addEventListener("pointerleave", hideTip);

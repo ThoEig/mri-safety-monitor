@@ -72,7 +72,7 @@ header.top p { margin: 2px 0 0; color: var(--text-2); }
 .notice { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
 .notice b { color: var(--text); }
 
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
 .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
 .tile .label { color: var(--text-2); font-size: 13px; }
 .tile .value { font-size: 28px; font-weight: 600; margin-top: 2px; }
@@ -86,6 +86,7 @@ header.top p { margin: 2px 0 0; color: var(--text-2); }
 .card h2 { font-size: 15px; font-weight: 600; margin: 0; }
 .card .hint { color: var(--text-2); font-size: 12px; margin: 2px 0 8px; }
 .card .toggle { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 12px; color: var(--text-2); cursor: pointer; }
+.card .total { margin: -4px 0 6px; font-size: 12px; color: var(--text-2); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin: 4px 0 6px; }
 .legend button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
 .legend .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
@@ -151,7 +152,7 @@ footer p { margin: 4px 0; }
 .loading { padding: 80px 0; text-align: center; color: var(--text-2); }
 
 @media (max-width: 900px) {
-  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .tiles { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr; }
   .list .col-hide { display: none; }
   .detail dl { grid-template-columns: 1fr; }
