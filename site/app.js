@@ -13,7 +13,11 @@ const HAZ_COLOR = { "Malfunction": "var(--s1)", "Heating": "var(--s2)", "Mechani
   "Others": "var(--s4)", "Not classified": "var(--muted-1)", [AWAIT]: "var(--muted-2)" };
 const OUTCOME_ORDER = ["Fatal", "Irreversible Harm", "Reversible Harm", "Minor Reversible Harm", "No Harm", "Unknown", AWAIT];
 const IMPLANT_ORDER = ["Implant", "Non-implant", "No device involved", AWAIT];
-const STATUS_ORDER = ["MRI-related", AWAIT, "Not MRI-related"];
+const STATUS_ORDER = ["MRI-related", "Not MRI-related"];
+// Records awaiting LLM analysis are not shown in filters, charts or the list (Thomas, 2026-12-10); only their count is.
+// These dimensions come from the source itself, so they also narrow that count.
+const SOURCE_DIMS = new Set(["source", "type", "country", "manufacturer"]);
+let awaitingN = 0, awaitCode = -1, analysedTotal = 0;
 
 let regionNames = null;
 try { regionNames = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) { /* old browser */ }
@@ -99,6 +103,8 @@ async function load() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   D = await res.json();
   for (const r of D.rows) { const [k, p] = rowDate(r); dkey.push(k); dprec.push(p); }
+  awaitCode = codeOf("status", AWAIT);
+  analysedTotal = D.rows.reduce((n, r) => n + (r[C.STAT] !== awaitCode), 0);
   hay = D.rows.map(r => [r[C.ID], r[C.DEV], r[C.MRAW], D.dicts.manufacturer[r[C.MANU]], r[C.SUM], r[C.DBID]]
     .filter(Boolean).join(" \u0001 ").toLowerCase());
   const exported = new Date(D.exported);
@@ -131,7 +137,7 @@ function writeHash() {
   history.replaceState(null, "", p.toString() ? `#${p}` : location.pathname + location.search);
 }
 function defaultStatus() {
-  return new Set(["MRI-related", AWAIT].map(v => codeOf("status", v)).filter(c => c >= 0));
+  return new Set(["MRI-related"].map(v => codeOf("status", v)).filter(c => c >= 0));
 }
 function isDefaultStatus(s) { const d = defaultStatus(); return s.size === d.size && [...d].every(c => s.has(c)); }
 function readHash(initial) {
@@ -161,14 +167,19 @@ function compute() {
   const rows = D.rows, q = state.q.trim().toLowerCase(), terms = q ? q.split(/\s+/) : [];
   const active = DIMS.filter(d => state.sel[d.key].size);
   dimCounts = Object.fromEntries(DIMS.map(d => [d.key, new Array(D.dicts[d.dict].length).fill(0)]));
-  matched = [];
+  matched = []; awaitingN = 0;
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
+    const pending = r[C.STAT] === awaitCode;
     if (state.d0 || state.d1) {
       const k = dkey[i];
       if (!k || (state.d0 && k < state.d0) || (state.d1 && k > state.d1)) continue;
     }
     if (terms.length) { const s = hay[i]; if (!terms.every(t => s.includes(t))) continue; }
+    if (pending) {
+      if (active.every(d => !SOURCE_DIMS.has(d.key) || state.sel[d.key].has(r[d.col]))) awaitingN++;
+      continue;
+    }
     let fails = 0, failed = null;
     for (const d of active) {
       if (!state.sel[d.key].has(r[d.col])) { fails++; failed = d; if (fails > 1) break; }
@@ -250,7 +261,7 @@ function buildFilters() {
 }
 
 function dimCodes(d) {
-  const n = D.dicts[d.dict].length, codes = [...Array(n).keys()];
+  const n = D.dicts[d.dict].length, codes = [...Array(n).keys()].filter(c => D.dicts[d.dict][c] !== AWAIT);
   if (d.order) return codes.sort((a, b) => idx(d.order, D.dicts[d.dict][a]) - idx(d.order, D.dicts[d.dict][b]));
   const cnt = dimCounts[d.key];
   return codes.sort((a, b) => (MUTED.has(D.dicts[d.dict][a]) - MUTED.has(D.dicts[d.dict][b])) || cnt[b] - cnt[a]
@@ -294,7 +305,7 @@ function renderSummaries() {
   for (const d of DIMS) {
     const o = msEls[d.key], sel = state.sel[d.key];
     let txt;
-    if (d.key === "status" && isDefaultStatus(sel)) txt = "MRI-related + awaiting";
+    if (d.key === "status" && isDefaultStatus(sel)) txt = "MRI-related";
     else if (!sel.size) txt = "All";
     else if (sel.size === 1) txt = label(d, [...sel][0]);
     else txt = `${sel.size} selected`;
@@ -316,7 +327,6 @@ const cards = {};
 function buildLayout() {
   const main = document.getElementById("main");
   main.replaceChildren();
-  main.append(h("div", { class: "notice", id: "notice", hidden: true }));
   main.append(h("div", { class: "tiles", id: "tiles" }));
   const grid = h("div", { class: "grid" });
   main.append(grid);
@@ -346,40 +356,27 @@ function update() {
   compute();
   sortMatched();
   renderSummaries();
-  renderNotice();
   renderTiles();
   renderCharts();
   renderList();
   writeHash();
 }
 
-function renderNotice() {
-  const el = document.getElementById("notice");
-  const aw = codeOf("status", AWAIT);
-  const n = matched.reduce((s, i) => s + (D.rows[i][C.STAT] === aw), 0);
-  el.hidden = !n;
-  if (!n) return;
-  el.replaceChildren(h("b", { text: `${fmt(n)} of ${fmt(matched.length)} records (${pct(n, matched.length)}) are awaiting LLM analysis. ` }),
-    "They are keyword matches whose MRI relevance, device class, category and outcome are not known yet. The nightly analysis works through this backlog, so the charts fill in over the coming weeks. Use “MRI relevance” to show only analysed records.");
-}
-
 function renderTiles() {
   const rows = D.rows, st = D.dicts.status, out = D.dicts.outcome;
-  let yes = 0, aw = 0, serious = 0, analysed = 0;
+  let yes = 0, serious = 0;
   for (const i of matched) {
     const s = st[rows[i][C.STAT]], o = out[rows[i][C.OUT]];
     if (s === "MRI-related") yes++;
-    else if (s === AWAIT) aw++;
     if (o === "Fatal" || o === "Irreversible Harm") serious++;
-    if (o !== AWAIT) analysed++;
   }
   const tile = (lab, val, sub, hero) => h("div", { class: `tile${hero ? " hero" : ""}` },
     h("div", { class: "label", text: lab }), h("div", { class: "value", text: fmt(val) }), sub ? h("div", { class: "sub", text: sub }) : null);
   document.getElementById("tiles").replaceChildren(
-    tile("Records shown", matched.length, `of ${fmt(rows.length)} in the database`, true),
+    tile("Records shown", matched.length, `of ${fmt(analysedTotal)} analysed records`, true),
     tile("Confirmed MRI-related", yes, `${pct(yes, matched.length)} of records shown`),
-    tile("Awaiting LLM analysis", aw, `${pct(aw, matched.length)} of records shown`),
-    tile("Fatal or irreversible harm", serious, `${pct(serious, analysed)} of analysed records`));
+    tile("Fatal or irreversible harm", serious, `${pct(serious, matched.length)} of records shown`),
+    tile("Awaiting LLM analysis", awaitingN, "keyword matches not yet analysed, not shown here"));
 }
 
 // ------------------------------------------------------------------ tooltip
