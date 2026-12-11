@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mri-safety-pipeline"
+version = "1.0.0"
+description = "MRI safety incident extraction, LLM analysis and dashboard (self-hosted)"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31",
+    "pydantic>=2",
+    "xlrd>=2",
+    "pypdf>=4",
+]
+
+[project.scripts]
+mri = "mri_pipeline.__main__:main"
+
+[tool.setuptools]
+packages = ["mri_pipeline"]
+
+[tool.setuptools.package-data]
+mri_pipeline = ["*.json"]

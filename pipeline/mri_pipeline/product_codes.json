@@ -1,0 +1,3959 @@
+{
+ "_about": "FDA product code -> device class (EU MDR active/non-active x implant/non-implant) of the device the code describes. Built 2026-12-10 from openFDA device/classification (device_name, implant_flag), hand-reviewed. null = depends on the report (leads, electrodes, accessories, scanner codes). Only a hint: the involved device can differ from the device the report was filed against. area_of_use (Thomas 2026-12-10): Neurological / Cardiovascular / Skeletal / Muscular / Other of the device the code describes; null = depends on the report. 2026-12-11: + Hearing (hearing implant systems) and External / Body Worn (non-implanted devices worn on the body: insulin pumps, CGMs, hearing aids, wearable defibrillators, TENS, orthoses, contact lenses, skin patches).",
+ "codes": {
+  "BRW": {
+   "fda_device_name": "Protector, Dental",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BRY": {
+   "fda_device_name": "Cabinet, Table And Tray, Anesthesia",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BSO": {
+   "fda_device_name": "Catheter, Conduction, Anesthetic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BSP": {
+   "fda_device_name": "Needle, Conduction, Anesthetic (W/Wo Introducer)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "BSS": {
+   "fda_device_name": "Tube, Nasogastric",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BSY": {
+   "fda_device_name": "Catheters, Suction, Tracheobronchial",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "BSZ": {
+   "fda_device_name": "Gas-Machine, Anesthesia",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BTL": {
+   "fda_device_name": "Ventilator, Emergency, Powered (Resuscitator)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BTM": {
+   "fda_device_name": "Ventilator, Emergency, Manual (Resuscitator)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BTO": {
+   "fda_device_name": "Tube, Tracheostomy (W/Wo Connector)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BTR": {
+   "fda_device_name": "Tube, Tracheal (W/Wo Connector)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BTT": {
+   "fda_device_name": "Humidifier, Respiratory Gas, (Direct Patient Interface)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BYE": {
+   "fda_device_name": "Attachment, Breathing, Positive End Expiratory Pressure",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BYI": {
+   "fda_device_name": "Percussor, Powered-Electric",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "BYJ": {
+   "fda_device_name": "Unit, Liquid-Oxygen, Portable",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BYP": {
+   "fda_device_name": "Mouthpiece, Breathing",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "BZD": {
+   "fda_device_name": "Ventilator, Non-Continuous (Respirator)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "BZO": {
+   "fda_device_name": "Set, Tubing And Support, Ventilator (W Harness)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CAD": {
+   "fda_device_name": "Vaporizer, Anesthesia, Non-Heated",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CAE": {
+   "fda_device_name": "Airway, Oropharyngeal, Anesthesiology",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CAI": {
+   "fda_device_name": "Circuit, Breathing (W Connector, Adaptor, Y Piece)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CAN": {
+   "fda_device_name": "Regulator, Pressure, Gas Cylinder",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CAW": {
+   "fda_device_name": "Generator, Oxygen, Portable",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CAZ": {
+   "fda_device_name": "Anesthesia Conduction Kit",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CBH": {
+   "fda_device_name": "Device, Fixation, Tracheal Tube",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CBK": {
+   "fda_device_name": "Ventilator, Continuous, Facility Use",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CBP": {
+   "fda_device_name": "Valve, Non-Rebreathing",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CBS": {
+   "fda_device_name": "Analyzer, Gas, Halothane, Gaseous-Phase (Anesthetic Conc.)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CCK": {
+   "fda_device_name": "Analyzer, Gas, Carbon-Dioxide, Gaseous-Phase",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CCW": {
+   "fda_device_name": "Laryngoscope, Rigid",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "CCX": {
+   "fda_device_name": "Support, Patient Position",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "CEC": {
+   "fda_device_name": "Radioimmunoassay, Free Thyroxine",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "CFT": {
+   "fda_device_name": "Radioimmunoassay, Prolactin (Lactogen)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "CGA": {
+   "fda_device_name": "Glucose Oxidase, Glucose",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "CGJ": {
+   "fda_device_name": "Radioimmunoassay, Follicle-Stimulating Hormone",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DHA": {
+   "fda_device_name": "System, Test, Human Chorionic Gonadotropin",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DPS": {
+   "fda_device_name": "Electrocardiograph",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DPZ": {
+   "fda_device_name": "Oximeter, Ear",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DQA": {
+   "fda_device_name": "Oximeter",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DQE": {
+   "fda_device_name": "Catheter, Oximeter, Fiber-Optic",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "DQK": {
+   "fda_device_name": "Computer, Diagnostic, Programmable",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DQO": {
+   "fda_device_name": "Catheter, Intravascular, Diagnostic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DQX": {
+   "fda_device_name": "Wire, Guide, Catheter",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DQY": {
+   "fda_device_name": "Catheter, Percutaneous",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DRA": {
+   "fda_device_name": "Catheter, Steerable",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DRC": {
+   "fda_device_name": "Trocar",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DRE": {
+   "fda_device_name": "Dilator, Vessel, For Percutaneous Catheterization",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DRF": {
+   "fda_device_name": "Catheter, Electrode Recording, Or Probe, Electrode Recording",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "DRG": {
+   "fda_device_name": "Transmitters And Receivers, Physiological Signal, Radiofrequency",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DRS": {
+   "fda_device_name": "Transducer, Blood-Pressure, Extravascular",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DRT": {
+   "fda_device_name": "Monitor, Cardiac (Incl. Cardiotachometer & Rate Alarm)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DRX": {
+   "fda_device_name": "Electrode, Electrocardiograph",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "DSA": {
+   "fda_device_name": "Cable, Transducer And Electrode, Patient, (Including Connector)",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "DSI": {
+   "fda_device_name": "Detector And Alarm, Arrhythmia",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DSQ": {
+   "fda_device_name": "Ventricular (Assist) Bypass",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "DSR": {
+   "fda_device_name": "Stimulator, Carotid Sinus Nerve",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "DSY": {
+   "fda_device_name": "Prosthesis, Vascular Graft, Of 6mm And Greater Diameter",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "DTB": {
+   "fda_device_name": "Permanent Pacemaker Electrode",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "DTC": {
+   "fda_device_name": "Analyzer, Pacemaker Generator Function",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DTE": {
+   "fda_device_name": "Pulse-Generator, Pacemaker, External",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DTK": {
+   "fda_device_name": "Filter, Intravascular, Cardiovascular",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "DWC": {
+   "fda_device_name": "Controller, Temperature, Cardiopulmonary Bypass",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DWF": {
+   "fda_device_name": "Catheter, Cannula And Tubing, Vascular, Cardiopulmonary Bypass",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DWJ": {
+   "fda_device_name": "System, Thermal Regulating",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DWO": {
+   "fda_device_name": "Needle, Biopsy, Cardiovascular",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "DXC": {
+   "fda_device_name": "Clamp, Vascular",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DXE": {
+   "fda_device_name": "Catheter, Embolectomy",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DXF": {
+   "fda_device_name": "Catheter, Septostomy",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DXN": {
+   "fda_device_name": "System, Measurement, Blood-Pressure, Non-Invasive",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "DXO": {
+   "fda_device_name": "Transducer, Pressure, Catheter Tip",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "DXQ": {
+   "fda_device_name": "Blood Pressure Cuff",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "DXT": {
+   "fda_device_name": "Injector And Syringe, Angiographic",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "DXY": {
+   "fda_device_name": "Implantable Pacemaker Pulse-Generator",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "DXZ": {
+   "fda_device_name": "Patch, Pledget And Intracardiac, Petp, Ptfe, Polypropylene",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "DYB": {
+   "fda_device_name": "Introducer, Catheter",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DYE": {
+   "fda_device_name": "Replacement Heart-Valve",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "DYG": {
+   "fda_device_name": "Catheter, Flow Directed",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "DZE": {
+   "fda_device_name": "Implant, Endosseous, Root-Form",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "DZI": {
+   "fda_device_name": "Drill, Bone, Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "DZL": {
+   "fda_device_name": "Screw, Fixation, Intraosseous",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "EIG": {
+   "fda_device_name": "Retractor, All Types",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "EJJ": {
+   "fda_device_name": "Alloy, Amalgam",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "EMX": {
+   "fda_device_name": "Balloon, Epistaxis",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "EOB": {
+   "fda_device_name": "Nasopharyngoscope (Flexible Or Rigid)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "EOQ": {
+   "fda_device_name": "Bronchoscope (Flexible Or Rigid)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "ESD": {
+   "fda_device_name": "Hearing Aid, Air-Conduction, Prescription",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "ETA": {
+   "fda_device_name": "Replacement, Ossicular Prosthesis, Total",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Hearing"
+  },
+  "ETB": {
+   "fda_device_name": "Prosthesis, Partial Ossicular Replacement",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Hearing"
+  },
+  "ETN": {
+   "fda_device_name": "Stimulator, Nerve",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "EWD": {
+   "fda_device_name": "Protector, Hearing (Insert)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "EXE": {
+   "fda_device_name": "Protector, Ostomy",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "EYA": {
+   "fda_device_name": "Stylet, Ureteral",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "EZC": {
+   "fda_device_name": "Catheter, Coude",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "EZL": {
+   "fda_device_name": "Catheter, Retention Type, Balloon",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "EZW": {
+   "fda_device_name": "Stimulator, Electrical, Implantable, For Incontinence",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "EZX": {
+   "fda_device_name": "Mesh, Surgical, Metal",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "EZY": {
+   "fda_device_name": "Device, Incontinence, Mechanical/Hydraulic",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "FAD": {
+   "fda_device_name": "Stent, Ureteral",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "FAE": {
+   "fda_device_name": "Prosthesis, Penile",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "FBK": {
+   "fda_device_name": "Endoscopic Injection Needle, Gastroenterology-Urology",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "FBN": {
+   "fda_device_name": "Choledochoscope And Accessories, Flexible/Rigid",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "FCG": {
+   "fda_device_name": "Biopsy Needle",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "FCL": {
+   "fda_device_name": "Forceps, Biopsy, Non-Electric",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FDS": {
+   "fda_device_name": "Gastroscope And Accessories, Flexible/Rigid",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "FDT": {
+   "fda_device_name": "Duodenoscope And Accessories, Flexible/Rigid",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "FEG": {
+   "fda_device_name": "Tube, Double Lumen For Intestinal Decompression And/Or Intubation",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FET": {
+   "fda_device_name": "Endoscopic Video Imaging System/Component, Gastroenterology-Urology",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FFT": {
+   "fda_device_name": "Electrode, Ph, Stomach",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "FGE": {
+   "fda_device_name": "Stents, Drains And Dilators For The Biliary Ducts",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "FGX": {
+   "fda_device_name": "Snare, Non-Electrical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FHK": {
+   "fda_device_name": "Spreader, Bladder Neck",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FHQ": {
+   "fda_device_name": "Holder, Needle, Gastroenterologic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FHW": {
+   "fda_device_name": "Device, Impotence, Mechanical/Hydraulic",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "FKX": {
+   "fda_device_name": "System, Peritoneal, Automatic Delivery",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FLL": {
+   "fda_device_name": "Continuous Measurement Thermometer",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FME": {
+   "fda_device_name": "Gown, Examination",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FMF": {
+   "fda_device_name": "Syringe, Piston",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FMG": {
+   "fda_device_name": "Stopcock, I.V. Set",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FMI": {
+   "fda_device_name": "Needle, Hypodermic, Single Lumen",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FMP": {
+   "fda_device_name": "Protector, Skin Pressure",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FMR": {
+   "fda_device_name": "Device, Transfer, Patient, Manual",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FMT": {
+   "fda_device_name": "Warmer, Infant Radiant",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FMZ": {
+   "fda_device_name": "Incubator, Neonatal",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FNL": {
+   "fda_device_name": "Bed, Ac-Powered Adjustable Hospital",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FNM": {
+   "fda_device_name": "Mattress, Air Flotation, Alternating Pressure",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FOX": {
+   "fda_device_name": "Stand, Infusion",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FOZ": {
+   "fda_device_name": "Catheter, Intravascular, Therapeutic, Short-Term Less Than 30 Days",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "FPA": {
+   "fda_device_name": "Set, Administration, Intravascular",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FPK": {
+   "fda_device_name": "Tubing, Fluid Delivery",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FPL": {
+   "fda_device_name": "Incubator, Neonatal Transport",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FPO": {
+   "fda_device_name": "Stretcher, Wheeled",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FPP": {
+   "fda_device_name": "Stretcher, Hand-Carried",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FQO": {
+   "fda_device_name": "Table, Operating-Room, Ac-Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FRJ": {
+   "fda_device_name": "Chair, Geriatric",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FRN": {
+   "fda_device_name": "Pump, Infusion",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FRO": {
+   "fda_device_name": "Dressing, Wound, Drug",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "FRT": {
+   "fda_device_name": "Unit, Isolation, Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FRZ": {
+   "fda_device_name": "Device, Patient Transfer, Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FSA": {
+   "fda_device_name": "Lift, Patient, Non-Ac-Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FSH": {
+   "fda_device_name": "Tray, Surgical, Needle",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FSY": {
+   "fda_device_name": "Light, Surgical, Ceiling Mounted",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FTD": {
+   "fda_device_name": "Lamp, Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FTL": {
+   "fda_device_name": "Mesh, Surgical, Polymeric",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Muscular"
+  },
+  "FTM": {
+   "fda_device_name": "Mesh, Surgical",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "FTR": {
+   "fda_device_name": "Prosthesis, Breast, Noninflatable, Internal, Silicone Gel-Filled",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "FWM": {
+   "fda_device_name": "Prosthesis, Breast, Inflatable, Internal, Saline",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "FWZ": {
+   "fda_device_name": "Operating Room Accessories Table Tray",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FXP": {
+   "fda_device_name": "Cover, Shoe, Operating-Room",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FXX": {
+   "fda_device_name": "Mask, Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FYF": {
+   "fda_device_name": "Cap, Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FYH": {
+   "fda_device_name": "Splint, Extremity, Noninflatable, External, Sterile",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FZF": {
+   "fda_device_name": "Splint, Extremity, Inflatable, External",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "FZP": {
+   "fda_device_name": "Clip, Implantable",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "GAA": {
+   "fda_device_name": "Needle, Aspiration And Injection, Disposable",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "GAD": {
+   "fda_device_name": "Retractor",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GAH": {
+   "fda_device_name": "Stylet, Surgical, General & Plastic Surgery",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GAL": {
+   "fda_device_name": "Suture, Absorbable, Natural",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "GAM": {
+   "fda_device_name": "Suture, Absorbable, Synthetic, Polyglycolic Acid",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "GAN": {
+   "fda_device_name": "Suture, Absorbable, Synthetic",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "GAO": {
+   "fda_device_name": "Suture, Nonabsorbable",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "GAP": {
+   "fda_device_name": "Suture, Nonabsorbable, Silk",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "GAR": {
+   "fda_device_name": "Suture, Nonabsorbable, Synthetic, Polyamide",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "GAT": {
+   "fda_device_name": "Suture, Nonabsorbable, Synthetic, Polyethylene",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "GAW": {
+   "fda_device_name": "Suture, Nonabsorbable, Synthetic, Polypropylene",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "GBA": {
+   "fda_device_name": "Catheter, Balloon Type",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GBM": {
+   "fda_device_name": "Catheter, Urethral",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GCA": {
+   "fda_device_name": "Biliary Catheter For Stone Removal That May Also Allow For Irrigation And Contrast Injection",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "GCI": {
+   "fda_device_name": "Laryngoscope, Endoscope",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "GCJ": {
+   "fda_device_name": "Laparoscope, General & Plastic Surgery",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GDC": {
+   "fda_device_name": "Table, Operating-Room, Electrical",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GDF": {
+   "fda_device_name": "Guide, Needle, Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GDI": {
+   "fda_device_name": "Dissector, Surgical, General & Plastic Surgery",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GDO": {
+   "fda_device_name": "Applier, Surgical, Clip",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GDW": {
+   "fda_device_name": "Staple, Implantable",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "GDY": {
+   "fda_device_name": "Gauze/Sponge, Internal, X-Ray Detectable",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GEH": {
+   "fda_device_name": "Unit, Cryosurgical, Accessories",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "GEI": {
+   "fda_device_name": "Electrosurgical, Cutting & Coagulation & Accessories",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "GEX": {
+   "fda_device_name": "Powered Laser Surgical Instrument",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GEY": {
+   "fda_device_name": "Motor, Surgical Instrument, Ac-Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GFA": {
+   "fda_device_name": "Blade, Saw, General & Plastic Surgery, Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GJS": {
+   "fda_device_name": "Test, Time, Prothrombin",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GKT": {
+   "fda_device_name": "Separator, Automated, Blood Cell, Diagnostic",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GKZ": {
+   "fda_device_name": "Counter, Differential Cell",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GWF": {
+   "fda_device_name": "Stimulator, Electrical, Evoked Response",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "GWM": {
+   "fda_device_name": "Device, Monitoring, Intracranial Pressure",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "GWQ": {
+   "fda_device_name": "Full-Montage Standard Electroencephalograph",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "GXI": {
+   "fda_device_name": "Probe, Radiofrequency Lesion",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "GXP": {
+   "fda_device_name": "Methyl Methacrylate For Cranioplasty",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "GXQ": {
+   "fda_device_name": "Dura Substitute",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "GXY": {
+   "fda_device_name": "Electrode, Cutaneous",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "GXZ": {
+   "fda_device_name": "Electrode, Needle",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "GYB": {
+   "fda_device_name": "Media, Electroconductive",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "GYC": {
+   "fda_device_name": "Electrode, Cortical",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Neurological"
+  },
+  "GYK": {
+   "fda_device_name": "Instrument, Shunt System Implantation",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "GYZ": {
+   "fda_device_name": "Stimulator, Intracerebral/Subcortical, Implanted",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "GZB": {
+   "fda_device_name": "Stimulator, Spinal-Cord, Implanted (Pain Relief)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "GZF": {
+   "fda_device_name": "Stimulator, Peripheral Nerve, Implanted (Pain Relief)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "GZI": {
+   "fda_device_name": "Stimulator, Neuromuscular, External Functional",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Muscular"
+  },
+  "GZL": {
+   "fda_device_name": "Electrode, Depth",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "GZO": {
+   "fda_device_name": "Device, Galvanic Skin Response Measurement",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "HAB": {
+   "fda_device_name": "Saw, Powered, And Accessories",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HAE": {
+   "fda_device_name": "Rongeur, Manual",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HAO": {
+   "fda_device_name": "Instrument, Surgical, Non-Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HAW": {
+   "fda_device_name": "Neurological Stereotaxic Instrument",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Neurological"
+  },
+  "HAX": {
+   "fda_device_name": "Tong, Skull For Traction",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "HBB": {
+   "fda_device_name": "Motor, Drill, Pneumatic",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HBC": {
+   "fda_device_name": "Motor, Drill, Electric",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HBE": {
+   "fda_device_name": "Drills, Burrs, Trephines & Accessories (Simple, Powered)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HBF": {
+   "fda_device_name": "Drills, Burrs, Trephines & Accessories (Compound, Powered)",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "HBG": {
+   "fda_device_name": "Drills, Burrs, Trephines & Accessories (Manual)",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "HBL": {
+   "fda_device_name": "Holder, Head, Neurosurgical (Skull Clamp)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "HBM": {
+   "fda_device_name": "Headrest, Neurosurgical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "HBW": {
+   "fda_device_name": "Fastener, Plate, Cranioplasty",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "HCG": {
+   "fda_device_name": "Device, Neurovascular Embolization",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "HCH": {
+   "fda_device_name": "Clip, Aneurysm",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "HDB": {
+   "fda_device_name": "Extractor, Vacuum, Fetal",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "HDL": {
+   "fda_device_name": "Retractor, Vaginal",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HET": {
+   "fda_device_name": "Laparoscope, Gynecologic (And Accessories)",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "HFG": {
+   "fda_device_name": "Coagulator, Laparoscopic, Unipolar (And Accessories)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HHS": {
+   "fda_device_name": "Transcervical Contraceptive Tubal Occlusion Device",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "HHW": {
+   "fda_device_name": "Pessary, Vaginal",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "HNO": {
+   "fda_device_name": "Keratome, Ac-Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HNQ": {
+   "fda_device_name": "Hook, Ophthalmic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "HOA": {
+   "fda_device_name": "Compressor, Orbital",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HOY": {
+   "fda_device_name": "Shield, Eye, Ophthalmic (Including Sunlamp Protective Eyewear And Post-Mydriatic Eyewear)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "HQC": {
+   "fda_device_name": "Unit, Phacofragmentation",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HQL": {
+   "fda_device_name": "Intraocular Lens",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "HRS": {
+   "fda_device_name": "Plate, Fixation, Bone",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HRX": {
+   "fda_device_name": "Arthroscope",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "HSB": {
+   "fda_device_name": "Rod, Fixation, Intramedullary And Accessories",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HSD": {
+   "fda_device_name": "Prosthesis, Shoulder, Hemi-, Humeral, Metallic Uncemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HSH": {
+   "fda_device_name": "Prosthesis, Knee, Hemi-, Tibial, Resurfacing (Uncemented)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HSN": {
+   "fda_device_name": "Prosthesis, Ankle, Semi-Constrained, Cemented, Metal/Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HST": {
+   "fda_device_name": "Apparatus, Traction, Non-Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HSX": {
+   "fda_device_name": "Prosthesis, Knee, Femorotibial, Non-Constrained, Cemented, Metal/Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HTG": {
+   "fda_device_name": "Prosthesis, Knee, Hemi-, Patellar Resurfacing, Uncemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HTN": {
+   "fda_device_name": "Washer, Bolt Nut",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "HTT": {
+   "fda_device_name": "Burr, Orthopedic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "HTW": {
+   "fda_device_name": "Bit, Drill",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HTY": {
+   "fda_device_name": "Pin, Fixation, Smooth",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HWA": {
+   "fda_device_name": "Impactor",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "HWC": {
+   "fda_device_name": "Screw, Fixation, Bone",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "HWE": {
+   "fda_device_name": "Instrument, Surgical, Orthopedic, Ac-Powered Motor And Accessory/Attachment",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "HWM": {
+   "fda_device_name": "Osteotome",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "HXI": {
+   "fda_device_name": "Passer, Wire, Orthopedic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "HXX": {
+   "fda_device_name": "Screwdriver",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "IKK": {
+   "fda_device_name": "System, Isokinetic Testing And Evaluation",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IKT": {
+   "fda_device_name": "Electrode, Needle, Diagnostic Electromyograph",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "ILJ": {
+   "fda_device_name": "Bath, Hydro-Massage",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "ILK": {
+   "fda_device_name": "Transport, Patient, Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "ILO": {
+   "fda_device_name": "Pack, Hot Or Cold, Water Circulating",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "ILQ": {
+   "fda_device_name": "System, Communication, Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IMD": {
+   "fda_device_name": "Pack, Hot Or Cold, Disposable",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IMK": {
+   "fda_device_name": "Wheelchair, Stair Climbing",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "INM": {
+   "fda_device_name": "Chair, With Casters",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "ION": {
+   "fda_device_name": "Exerciser, Non-Measuring",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IOR": {
+   "fda_device_name": "Wheelchair, Mechanical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "IPR": {
+   "fda_device_name": "Crutch",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IPS": {
+   "fda_device_name": "Cane",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IPT": {
+   "fda_device_name": "Orthosis, Thoracic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "IQI": {
+   "fda_device_name": "Orthosis, Limb Brace",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "IRO": {
+   "fda_device_name": "Vibrator, Therapeutic",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IRP": {
+   "fda_device_name": "Massager, Powered Inflatable Tube",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Muscular"
+  },
+  "ISA": {
+   "fda_device_name": "Massager, Therapeutic, Electric",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Muscular"
+  },
+  "ISN": {
+   "fda_device_name": "Cable",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "ISW": {
+   "fda_device_name": "Assembly, Knee/Shank/Ankle/Foot, External",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "ISY": {
+   "fda_device_name": "Joint, Knee, External Limb Component",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Skeletal"
+  },
+  "ITI": {
+   "fda_device_name": "Wheelchair, Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "ITJ": {
+   "fda_device_name": "Walker, Mechanical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "ITQ": {
+   "fda_device_name": "Joint, Knee, External Brace",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "ITX": {
+   "fda_device_name": "Transducer, Ultrasonic, Diagnostic",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IWB": {
+   "fda_device_name": "System, Radiation Therapy, Radionuclide",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IYE": {
+   "fda_device_name": "Accelerator, Linear, Medical",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "IYX": {
+   "fda_device_name": "Camera, Scintillation (Gamma)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IZI": {
+   "fda_device_name": "System, X-Ray, Angiographic",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IZL": {
+   "fda_device_name": "System, X-Ray, Mobile",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "IZQ": {
+   "fda_device_name": "Injector, Contrast Medium, Automatic",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JAA": {
+   "fda_device_name": "System, X-Ray, Fluoroscopic, Image-Intensified",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JAD": {
+   "fda_device_name": "System, Therapeutic, X-Ray",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JAK": {
+   "fda_device_name": "System, X-Ray, Tomography, Computed",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JAM": {
+   "fda_device_name": "Scanner, Whole Body, Nuclear",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "JAQ": {
+   "fda_device_name": "System, Applicator, Radionuclide, Remote-Controlled",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JCW": {
+   "fda_device_name": "Prosthesis, Penis, Inflatable",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "JCX": {
+   "fda_device_name": "Apparatus, Suction, Ward Use, Portable, Ac-Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JDG": {
+   "fda_device_name": "Prosthesis, Hip, Femoral Component, Cemented, Metal",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "JDI": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained, Metal/Polymer, Cemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "JDL": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained (Metal Cemented Acetabular Component)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "JDN": {
+   "fda_device_name": "Implant, Fixation Device, Spinal",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "JDR": {
+   "fda_device_name": "Staple, Fixation, Bone",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "JDS": {
+   "fda_device_name": "Nail, Fixation, Bone",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "JDZ": {
+   "fda_device_name": "Mixer, Cement, For Clinical Use",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JEC": {
+   "fda_device_name": "Component, Traction, Invasive",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": "Skeletal"
+  },
+  "JEQ": {
+   "fda_device_name": "Toothbrush, Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "JEY": {
+   "fda_device_name": "Plate, Bone",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "JHI": {
+   "fda_device_name": "Visual, Pregnancy Hcg, Prescription Use",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JJE": {
+   "fda_device_name": "Analyzer, Chemistry (Photometric, Discrete), For Clinical Use",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JKA": {
+   "fda_device_name": "Tubes, Vials, Systems, Serum Separators, Blood Collection",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JLW": {
+   "fda_device_name": "Radioimmunoassay, Thyroid-Stimulating Hormone",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JNL": {
+   "fda_device_name": "Immunochemical, Thyroglobulin Autoantibody",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JOL": {
+   "fda_device_name": "Catheter And Tip, Suction",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JOW": {
+   "fda_device_name": "Sleeve, Limb, Compressible",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "JWH": {
+   "fda_device_name": "Prosthesis, Knee, Patellofemorotibial, Semi-Constrained, Cemented, Polymer/Metal/Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "JXG": {
+   "fda_device_name": "Shunt, Central Nervous System And Components",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "KDC": {
+   "fda_device_name": "Instrument, Surgical, Disposable",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KDI": {
+   "fda_device_name": "Dialyzer, High Permeability With Or Without Sealed Dialysate System",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KDJ": {
+   "fda_device_name": "Set, Administration, For Peritoneal Dialysis, Disposable",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KFX": {
+   "fda_device_name": "Assembly, Thigh/Knee/Shank/Ankle/Foot, External",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "KGG": {
+   "fda_device_name": "Tissue Adhesive For Use In Embolization Of Brain Arteriovenous Malformations",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "KGI": {
+   "fda_device_name": "Densitometer, Bone",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "KGN": {
+   "fda_device_name": "Wound Dressing With Animal-Derived Material(S)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KGX": {
+   "fda_device_name": "Tape And Bandage, Adhesive",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KHJ": {
+   "fda_device_name": "Polymer, Ent Synthetic-Polyamide (Mesh Or Foil Material)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "KIH": {
+   "fda_device_name": "Dispenser, Cement",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KMA": {
+   "fda_device_name": "Irrigator, Powered Nasal",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KME": {
+   "fda_device_name": "Bedding, Disposable, Medical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KMK": {
+   "fda_device_name": "Device, Intravascular Catheter Securement",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "KNF": {
+   "fda_device_name": "Coagulator-Cutter, Endoscopic, Unipolar (And Accessories)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KNH": {
+   "fda_device_name": "Laparoscopic Contraceptive Tubal Occlusion Device",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "KNP": {
+   "fda_device_name": "Orthosis, Corrective Shoe",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "KNS": {
+   "fda_device_name": "Unit, Electrosurgical, Endoscopic (With Or Without Accessories)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KNT": {
+   "fda_device_name": "Tubes, Gastrointestinal (And Accessories)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KNW": {
+   "fda_device_name": "Instrument, Biopsy",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KNX": {
+   "fda_device_name": "Collector, Urine, (And Accessories) For Indwelling Catheter",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "KOD": {
+   "fda_device_name": "Catheter, Urological",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KOL": {
+   "fda_device_name": "Adhesive, Denture, Carboxymethylcellulose Sodium (32%) And Ethylene-Oxide Homopolymer",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KOO": {
+   "fda_device_name": "Adhesive, Denture, Polyvinyl Methylether Maleic Acid Calcium-Sodium Double Salt",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KOT": {
+   "fda_device_name": "Carboxymethylcellulose Sodium Or Polyvinyl Methylether Maleic Acid Calcium-Sodium",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KPR": {
+   "fda_device_name": "System, X-Ray, Stationary",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KPS": {
+   "fda_device_name": "System, Tomography, Computed, Emission",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KQZ": {
+   "fda_device_name": "Component, Traction, Non-Invasive",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "KRA": {
+   "fda_device_name": "Catheter, Continuous Flush",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KRD": {
+   "fda_device_name": "Device, Vascular, For Promoting Embolization",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "KRG": {
+   "fda_device_name": "Programmer, Pacemaker",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "KRH": {
+   "fda_device_name": "Ring, Annuloplasty",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "KRO": {
+   "fda_device_name": "Prosthesis, Knee, Femorotibial, Constrained, Cemented, Metal/Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KRS": {
+   "fda_device_name": "Prosthesis, Knee, Hemi-, Femoral (Uncemented)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KTA": {
+   "fda_device_name": "Medium, Contrast, Radiologic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KTI": {
+   "fda_device_name": "Bronchoscope Accessory",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "KTT": {
+   "fda_device_name": "Appliance, Fixation, Nail/Blade/Plate Combination, Multiple Component",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWA": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained (Metal Uncemented Acetabular Component)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWB": {
+   "fda_device_name": "Prosthesis, Hip, Hemi-, Acetabular, Cemented, Metal",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWH": {
+   "fda_device_name": "Prosthesis, Toe, Constrained, Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWI": {
+   "fda_device_name": "Prosthesis, Elbow, Hemi-, Radial, Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWL": {
+   "fda_device_name": "Prosthesis, Hip, Hemi-, Femoral, Metal",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWP": {
+   "fda_device_name": "Appliance, Fixation, Spinal Interlaminal",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWQ": {
+   "fda_device_name": "Appliance, Fixation, Spinal Intervertebral Body",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWT": {
+   "fda_device_name": "Prosthesis, Shoulder, Non-Constrained, Metal/Polymer Cemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KWY": {
+   "fda_device_name": "Prosthesis, Hip, Hemi-, Femoral, Metal/Polymer, Cemented Or Uncemented",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": "Skeletal"
+  },
+  "KWZ": {
+   "fda_device_name": "Prosthesis, Hip, Constrained, Cemented Or Uncemented, Metal/Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KXA": {
+   "fda_device_name": "Prosthesis, Hip, Femoral, Resurfacing",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "KXG": {
+   "fda_device_name": "Applicator, Absorbent Tipped, Sterile",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KXJ": {
+   "fda_device_name": "Table, Radiologic",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "KXK": {
+   "fda_device_name": "Source, Brachytherapy, Radionuclide",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "KYF": {
+   "fda_device_name": "Implant, Eye Valve",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "KZD": {
+   "fda_device_name": "Infusor, Pressure, For I.V. Bags",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "KZE": {
+   "fda_device_name": "Injector, Fluid, Non-Electrically Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "KZF": {
+   "fda_device_name": "Device, Medical Examination, Ac Powered",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LCJ": {
+   "fda_device_name": "Tissue Expander And Accessories",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "LDF": {
+   "fda_device_name": "Electrode, Pacemaker, Temporary",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "LEI": {
+   "fda_device_name": "Implant, Anti-Gastroesophageal Reflux",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "LFB": {
+   "fda_device_name": "Button, Nasal Septal",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "LFD": {
+   "fda_device_name": "Saliva, Artificial",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LFL": {
+   "fda_device_name": "Instrument, Ultrasonic Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LFR": {
+   "fda_device_name": "Glucose Dehydrogenase, Glucose",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "LGW": {
+   "fda_device_name": "Stimulator, Spinal-Cord, Totally Implanted For Pain Relief",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "LGZ": {
+   "fda_device_name": "Warmer, Thermal, Infusion Fluid",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "LHI": {
+   "fda_device_name": "Set, I.V. Fluid Transfer",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LHN": {
+   "fda_device_name": "System, Radiation Therapy, Charged-Particle, Medical",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LIT": {
+   "fda_device_name": "Catheter, Angioplasty, Peripheral, Transluminal",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "LJE": {
+   "fda_device_name": "Catheter, Nephrostomy",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LJS": {
+   "fda_device_name": "Catheter, Intravascular, Therapeutic, Long-Term Greater Than 30 Days",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "LJT": {
+   "fda_device_name": "Port & Catheter, Implanted, Subcutaneous, Intravascular",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "LKF": {
+   "fda_device_name": "Cannula, Manipulator/Injector, Uterine",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "LKK": {
+   "fda_device_name": "Pump, Infusion, Implanted, Programmable",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "LKN": {
+   "fda_device_name": "Separator, Automated, Blood Cell And Plasma, Therapeutic",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LLZ": {
+   "fda_device_name": "System, Image Processing, Radiological",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LMD": {
+   "fda_device_name": "System, Digital Image Communications, Radiological",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LMF": {
+   "fda_device_name": "Agent, Absorbable Hemostatic, Collagen Based",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "LMG": {
+   "fda_device_name": "Agent, Absorbable Hemostatic, Non-Collagen Based",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "LMH": {
+   "fda_device_name": "Implant, Dermal, For Aesthetic Use",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "LNH": {
+   "fda_device_name": "System, Nuclear Magnetic Resonance Imaging",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "LNI": {
+   "fda_device_name": "System, Nuclear Magnetic Resonance Spectroscopic",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "LNK": {
+   "fda_device_name": "Laser For Gastro-Urology Use",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "LNM": {
+   "fda_device_name": "Agent, Bulking, Injectable For Gastro-Urology Use",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "LNQ": {
+   "fda_device_name": "Intestinal Stimulator",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "LNR": {
+   "fda_device_name": "System, Photopheresis, Extracorporeal",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LOD": {
+   "fda_device_name": "Bone Cement",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "LOE": {
+   "fda_device_name": "Stimulator, Invasive Bone Growth",
+   "fda_implant_flag": "N",
+   "device_class": "Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "LOF": {
+   "fda_device_name": "Stimulator, Bone Growth, Non-Invasive",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "LOK": {
+   "fda_device_name": "Kit, Test, Alpha-Fetoprotein For Neural Tube Defects",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "LPB": {
+   "fda_device_name": "Cardiac Ablation Percutaneous Catheter",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "LPH": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained, Metal/Polymer, Porous Uncemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "LPM": {
+   "fda_device_name": "Lenses, Soft Contact, Extended Wear",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "LPN": {
+   "fda_device_name": "Accessories, Soft Lens Products",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "LQC": {
+   "fda_device_name": "Lithotriptor, Biliary Mechanical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "LRC": {
+   "fda_device_name": "Instrument, Ent Manual Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LRP": {
+   "fda_device_name": "Tray, Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LRS": {
+   "fda_device_name": "I.V. Start Kit",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LSR": {
+   "fda_device_name": "Reagent, Borrelia Serological Reagent",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LTI": {
+   "fda_device_name": "Implant, Intragastric For Morbid Obesity",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "LTJ": {
+   "fda_device_name": "Prostate-Specific Antigen (Psa) For Management Of Prostate Cancers",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LTK": {
+   "fda_device_name": "Test, Epithelial Ovarian Tumor-Associated Antigen (Ca125)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LWJ": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained, Metal/Polymer, Uncemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "LWK": {
+   "fda_device_name": "Razor, Surgical",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LWP": {
+   "fda_device_name": "Implantable Pulse Generator, Pacemaker (Non-Crt)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "LWQ": {
+   "fda_device_name": "Heart-Valve, Mechanical",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "LWR": {
+   "fda_device_name": "Heart-Valve, Non-Allograft Tissue",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "LWS": {
+   "fda_device_name": "Implantable Cardioverter Defibrillator (Non-Crt)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "LXB": {
+   "fda_device_name": "Hearing Aid, Bone Conduction",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Hearing"
+  },
+  "LXG": {
+   "fda_device_name": "Equipment, Laboratory, General Purpose, Labeled Or Promoted For A Specific Medical Use",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LXH": {
+   "fda_device_name": "Orthopedic Manual Surgical Instrument",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "LXT": {
+   "fda_device_name": "Appliance, Fixation, Nail/Blade/Plate Combination, Multiple Component, Metal Composite",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "LYC": {
+   "fda_device_name": "Bone Grafting Material, Synthetic",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "LYJ": {
+   "fda_device_name": "Stimulator, Autonomic Nerve, Implanted For Epilepsy",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "LYU": {
+   "fda_device_name": "Accessory, Surgical Apparel",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "LYY": {
+   "fda_device_name": "Latex Patient Examination Glove",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "LZD": {
+   "fda_device_name": "Joint, Temporomandibular, Implant",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "LZG": {
+   "fda_device_name": "Pump, Infusion, Insulin",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "LZO": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained, Metal/Ceramic/Polymer, Cemented Or Non-Porous, Uncemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MAE": {
+   "fda_device_name": "Occluder, Patent Ductus, Arteriosus",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MAF": {
+   "fda_device_name": "Stent, Coronary",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MAH": {
+   "fda_device_name": "Hearing Aid, Bone Conduction, Implanted",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Hearing"
+  },
+  "MAI": {
+   "fda_device_name": "Fastener, Fixation, Biodegradable, Soft Tissue",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Muscular"
+  },
+  "MAL": {
+   "fda_device_name": "Graft, Vascular, Synthetic/Biologic Composite",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MAX": {
+   "fda_device_name": "Intervertebral Fusion Device With Bone Graft, Lumbar",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MBB": {
+   "fda_device_name": "Bone Cement, Antibiotic",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MBH": {
+   "fda_device_name": "Prosthesis, Knee, Patello/Femorotibial, Semi-Constrained, Uncemented, Porous, Coated, Polymer/Metal/Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MBI": {
+   "fda_device_name": "Fastener, Fixation, Nondegradable, Soft Tissue",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Muscular"
+  },
+  "MBJ": {
+   "fda_device_name": "Fastener, Fixation, Biodegradable, Hard Tissue",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MBL": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained, Uncemented, Metal/Polymer, Porous",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MBP": {
+   "fda_device_name": "Filler, Bone Void, Osteoinduction (W/O Human Growth Factor)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MBX": {
+   "fda_device_name": "Stimulator, Thalamic, Epilepsy, Implanted",
+   "fda_implant_flag": "N",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "MCM": {
+   "fda_device_name": "Implant, Cochlear",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Hearing"
+  },
+  "MCN": {
+   "fda_device_name": "Barrier, Absorbable, Adhesion",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "MCV": {
+   "fda_device_name": "Spinal Pedicle Screw, Fixation, Appliance System",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MCY": {
+   "fda_device_name": "Wound Dressing Kit",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MDA": {
+   "fda_device_name": "Elastomer, Silicone, For Scar Management",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MDM": {
+   "fda_device_name": "Instrument, Manual, Surgical, General Use",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MDS": {
+   "fda_device_name": "Sensor, Glucose, Invasive",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "MEA": {
+   "fda_device_name": "Pump, Infusion, Pca",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MEB": {
+   "fda_device_name": "Pump, Infusion, Elastomeric",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MEG": {
+   "fda_device_name": "Syringe, Antistick",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MEH": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained, Uncemented, Metal / Polymer, Non-Porous, Calcium Phosphate",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MEQ": {
+   "fda_device_name": "System, Hyperthermia, Rf/Microwave (Benign Prostatic Hyperplasia),Thermotherapy",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MFE": {
+   "fda_device_name": "Agent, Injectable, Embolic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MFJ": {
+   "fda_device_name": "Device, Endoscopic Suturing",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MFK": {
+   "fda_device_name": "Lens, Multifocal Intraocular",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "MFR": {
+   "fda_device_name": "Stimulator, Brain, Implanted, For Behavior Modification",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "MGB": {
+   "fda_device_name": "Device, Hemostasis, Vascular",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MGQ": {
+   "fda_device_name": "Dressing, Wound And Burn, Hydrogel W/Drug And/Or Biologic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MHE": {
+   "fda_device_name": "Implant, Auditory Brainstem",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Hearing"
+  },
+  "MHX": {
+   "fda_device_name": "Monitor, Physiological, Patient(With Arrhythmia Detection Or Alarms)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "MHY": {
+   "fda_device_name": "Stimulator, Electrical, Implanted, For Parkinsonian Tremor",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "MIH": {
+   "fda_device_name": "System, Endovascular Graft, Aortic Aneurysm Treatment",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MIJ": {
+   "fda_device_name": "Needle, Tumor Localization",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "MJC": {
+   "fda_device_name": "Catheter, Urological (Antimicrobial) And Accessories",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "MJN": {
+   "fda_device_name": "Catheter, Intravascular Occluding, Temporary",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "MJO": {
+   "fda_device_name": "Prosthesis, Intervertebral Disc",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MKJ": {
+   "fda_device_name": "Automated External Defibrillators (Non-Wearable)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "MLN": {
+   "fda_device_name": "Electrode, Electrocardiograph, Multi-Function",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "MLQ": {
+   "fda_device_name": "Inhibitor, Peridural Fibrosis (Adhesion Barrier)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "MLV": {
+   "fda_device_name": "Transcatheter Septal Occluder",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MMH": {
+   "fda_device_name": "Blood Establishment Computer Software And Accessories",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "MMI": {
+   "fda_device_name": "Immunoassay Method, Troponin Subunit",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MNB": {
+   "fda_device_name": "Device, Thermal Ablation, Endometrial",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MND": {
+   "fda_device_name": "Ligator, Esophageal",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MNH": {
+   "fda_device_name": "Orthosis, Spondylolisthesis Spinal Fixation",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MNI": {
+   "fda_device_name": "Orthosis, Spinal Pedicle Fixation",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MNQ": {
+   "fda_device_name": "Stimulator, Hypoglossal Nerve, Implanted, Apnea",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "MNS": {
+   "fda_device_name": "Ventilator, Continuous, Non-Life-Supporting",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MOM": {
+   "fda_device_name": "System, Hemodynamic, Implantable",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MOS": {
+   "fda_device_name": "Coil, Magnetic Resonance, Specialty",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "MOT": {
+   "fda_device_name": "Irradiator, Blood To Prevent Graft Versus Host Disease",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MOZ": {
+   "fda_device_name": "Acid, Hyaluronic, Intraarticular",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Skeletal"
+  },
+  "MPV": {
+   "fda_device_name": "Implant, Hearing, Active, Middle Ear, Partially Implanted",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Hearing"
+  },
+  "MQB": {
+   "fda_device_name": "Solid State X-Ray Imager (Flat Panel/Digital Imager)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MQP": {
+   "fda_device_name": "Spinal Vertebral Body Replacement Device",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MQV": {
+   "fda_device_name": "Filler, Bone Void, Calcium Compound",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MRA": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained, Metal/Ceramic/Ceramic/Metal, Cemented Or Uncemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MRD": {
+   "fda_device_name": "Mammary Sizer",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MRI": {
+   "fda_device_name": "Orthosis, Truncal/Orthosis, Limb",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "MRM": {
+   "fda_device_name": "Defibrillator, Implantable, Dual-Chamber",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MRU": {
+   "fda_device_name": "Implanted Subcortical Electrical Stimulator (Motor Disorders)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "MSD": {
+   "fda_device_name": "Catheter, Hemodialysis, Implanted",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "MSS": {
+   "fda_device_name": "Folders And Injectors, Intraocular Lens (Iol)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MSW": {
+   "fda_device_name": "System, Test, Thyroglobulin",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MSX": {
+   "fda_device_name": "System, Network And Communication, Physiological Monitors",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MTD": {
+   "fda_device_name": "Catheter, Intracardiac Mapping, High-Density Array",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "MTF": {
+   "fda_device_name": "Total, Prostate Specific Antigen (Noncomplexed & Complexed) For Detection Of Prostate Cancer",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MTG": {
+   "fda_device_name": "Test, Prostate Specific Antigen, Free, (Noncomplexed) To Distinguish Prostate Cancer From Benign Conditions",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MTJ": {
+   "fda_device_name": "Wax, Bone",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "MUJ": {
+   "fda_device_name": "System, Planning, Radiation Therapy Treatment",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "MUM": {
+   "fda_device_name": "Stent, Metallic, Expandable, Duodenal",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "MUQ": {
+   "fda_device_name": "Glue, Surgical, Arteries",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MUZ": {
+   "fda_device_name": "Stimulator, Autonomic Nerve, Implanted (Depression)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "MVK": {
+   "fda_device_name": "Wearable Automated External Defibrillator",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "MVN": {
+   "fda_device_name": "Lens, Contact, (Disposable)",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "MWI": {
+   "fda_device_name": "Monitor, Physiological, Patient (Without Arrhythmia Detection Or Alarms)",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "MXC": {
+   "fda_device_name": "Recorder, Event, Implantable Cardiac, (Without Arrhythmia Detection)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "MXD": {
+   "fda_device_name": "Recorder, Event, Implantable Cardiac, (With Arrhythmia Detection)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NAA": {
+   "fda_device_name": "Lens, Intraocular, Accommodative",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "NAD": {
+   "fda_device_name": "Dressing, Wound, Occlusive",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "NAM": {
+   "fda_device_name": "Stimulator, Peripheral Nerve, Non-Implanted, For Urinary Incontinence",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "NAW": {
+   "fda_device_name": "Microspheres Radionuclide",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "NAY": {
+   "fda_device_name": "System, Surgical, Computer Controlled Instrument",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "NBH": {
+   "fda_device_name": "Accessories, Arthroscopic",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "NBW": {
+   "fda_device_name": "System, Test, Blood Glucose, Over The Counter",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "NCX": {
+   "fda_device_name": "System, Hypothermia, Intravenous, Cooling",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "NDJ": {
+   "fda_device_name": "Screw, Fixation, Bone, Non-Spinal, Metallic",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NDN": {
+   "fda_device_name": "Cement, Bone, Vertebroplasty",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NEK": {
+   "fda_device_name": "Filler, Recombinant Human Bone Morphogenetic Protein, Collagen Scaffold With Metal Prosthesis, Osteoinduction",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NEU": {
+   "fda_device_name": "Marker, Radiographic, Implantable",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "NEW": {
+   "fda_device_name": "Suture, Surgical, Absorbable, Polydioxanone",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "NEY": {
+   "fda_device_name": "System, Ablation, Microwave And Accessories",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "NEZ": {
+   "fda_device_name": "System, Imaging, Gastrointestinal, Wireless, Capsule",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "NFA": {
+   "fda_device_name": "Temporary Coronary Saphenous Vein Bypass Graft For Embolic Protection",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "NGV": {
+   "fda_device_name": "System, Appendage Closure, Left Atrial",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NHA": {
+   "fda_device_name": "Abutment, Implant, Dental, Endosseous",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "NHI": {
+   "fda_device_name": "Stimulator, Nerve, Electrical, Percutaneous (Pens), For Pain Relief",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "NHJ": {
+   "fda_device_name": "Device, Positive Pressure Breathing, Intermittent",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "NHL": {
+   "fda_device_name": "Stimulator, Electrical, Implanted, For Parkinsonian Symptoms",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "NHY": {
+   "fda_device_name": "Assay, Direct, Nucleic Acid Amplification, Respiratory Syncytial Virus",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "NIG": {
+   "fda_device_name": "System, Test, Carbohydrate Antigen (Ca19-9), For Monitoring And Management Of Pancreatic Cancer",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "NIK": {
+   "fda_device_name": "Defibrillator, Automatic Implantable Cardioverter, With Cardiac Resynchronization (Crt-D)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NIM": {
+   "fda_device_name": "Stent, Carotid",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NIO": {
+   "fda_device_name": "Stent, Iliac",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NIP": {
+   "fda_device_name": "Stent, Superficial Femoral Artery",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NIQ": {
+   "fda_device_name": "Coronary Drug-Eluting Stent",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NJE": {
+   "fda_device_name": "Intracranial Neurovascular Stent",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "NJL": {
+   "fda_device_name": "Prosthesis, Knee, Patellofemorotibial, Semi-Constrained, Metal/Polymer, Mobile Bearing",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NKB": {
+   "fda_device_name": "Thoracolumbosacral Pedicle Screw System",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NKE": {
+   "fda_device_name": "Pulse Generator, Pacemaker, Implantable, With Cardiac Resynchronization (Crt-P)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NKG": {
+   "fda_device_name": "Posterior Cervical Screw System",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NKM": {
+   "fda_device_name": "Mitral Valve Repair Devices",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NLH": {
+   "fda_device_name": "Catheter, Recording, Electrode, Reprocessed",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "NNX": {
+   "fda_device_name": "Device, Incontinence, Urosheath Type, Non-Sterile",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "NPJ": {
+   "fda_device_name": "Prosthesis, Knee Patellofemorotibial, Partial, Semi-Constrained, Cemented, Polymer/Metal/Polymer",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NPT": {
+   "fda_device_name": "Aortic Valve, Prosthesis, Percutaneously Delivered",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NPV": {
+   "fda_device_name": "Pulmonary Valve Prosthesis Percutaneously Delivered",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NQO": {
+   "fda_device_name": "Prosthesis, Spinous Process Spacer/Plate",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NQP": {
+   "fda_device_name": "Posterior Metal/Polymer Spinal System, Fusion",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NQR": {
+   "fda_device_name": "Sealant, Dural",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "NRV": {
+   "fda_device_name": "Implantable Radio Frequency Transponder System",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": null
+  },
+  "NRY": {
+   "fda_device_name": "Catheter, Thrombus Retriever",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "NRZ": {
+   "fda_device_name": "Ablation System, High Intensity Focused Ultrasound (Hifu), Mr-Guided",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "NTE": {
+   "fda_device_name": "Temporary Carotid Catheter For Embolic Capture",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "NTG": {
+   "fda_device_name": "Prosthesis, Ankle, Uncemented, Non-Constrained",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NUH": {
+   "fda_device_name": "Stimulator, Nerve, Transcutaneous, Over-The-Counter",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "NUN": {
+   "fda_device_name": "Bone Grafting Material, Human Source",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NVN": {
+   "fda_device_name": "Drug Eluting Permanent Right Ventricular (Rv) Or Right Atrial (Ra) Pacemaker Electrodes",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NVY": {
+   "fda_device_name": "Permanent Defibrillator Electrodes",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NVZ": {
+   "fda_device_name": "Pulse Generator, Permanent, Implantable",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "NXC": {
+   "fda_device_name": "Aligner, Sequential",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "NXT": {
+   "fda_device_name": "Prosthesis, Hip, Semi-Constrained, Metal/Metal, Resurfacing",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "NZK": {
+   "fda_device_name": "Stimulator, Low Electric Field, Tumor Treatment",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "NZU": {
+   "fda_device_name": "Collector, Urine, Powered, Non Indwelling Catheter",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "OAD": {
+   "fda_device_name": "Catheter, Percutaneous, Cardiac Ablation, For Treatment Of Atrial Flutter",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "OAE": {
+   "fda_device_name": "Catheter, Percutaneous, Cardiac Ablation, For Treatment Of Atrial Fibrillation",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "OBP": {
+   "fda_device_name": "Transcranial Magnetic Stimulator",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "OCL": {
+   "fda_device_name": "Surgical Device, For Cutting, Coagulation, And/Or Ablation Of Tissue, Including Cardiac Tissue",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "ODD": {
+   "fda_device_name": "Endoscopic Retrograde Cholangiopancreatography (Ercp) Cannula",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "ODE": {
+   "fda_device_name": "Endoscopic Suture/Plication System, Gastroesophageal Reflux Disease (Gerd)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "ODP": {
+   "fda_device_name": "Intervertebral Fusion Device With Bone Graft, Cervical",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "OEA": {
+   "fda_device_name": "Non-Surgical Gown",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "OFT": {
+   "fda_device_name": "Spinal Epidural Anesthesia Kit",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "OGE": {
+   "fda_device_name": "Epidural Anesthesia Kit",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "OHV": {
+   "fda_device_name": "Focused Ultrasound For Tissue Heat Or Mechanical Cellular Disruption",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "OIV": {
+   "fda_device_name": "Dental Amalgam",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "OJH": {
+   "fda_device_name": "Orthopedic Tray",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "OJU": {
+   "fda_device_name": "Skin Prep Tray",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "OJX": {
+   "fda_device_name": "Drug Eluting Permanent Left Ventricular (Lv) Pacemaker Electrode",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": "Cardiovascular"
+  },
+  "OKC": {
+   "fda_device_name": "Implanted Subcutaneous Securement Catheter",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "OLM": {
+   "fda_device_name": "Deep Brain Stimulator For Obsessive Compulsive Disorder (Ocd)",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "OLO": {
+   "fda_device_name": "Orthopedic Stereotaxic Instrument",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "OLP": {
+   "fda_device_name": "Over-The-Counter Powered Light Based Laser For Acne",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "OMP": {
+   "fda_device_name": "Negative Pressure Wound Therapy Powered Suction Pump",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "OMW": {
+   "fda_device_name": "Adhesive Backed Thermal Skin Patches",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "External / Body Worn"
+  },
+  "ONO": {
+   "fda_device_name": "Neurosurgical Laser With Mr Thermography",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "OOD": {
+   "fda_device_name": "Surgical Film",
+   "fda_implant_flag": "Y",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "OOG": {
+   "fda_device_name": "Knee Arthroplasty Implantation System",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Skeletal"
+  },
+  "OOK": {
+   "fda_device_name": "Dermal Cooling Pack/Vacuum/Massager",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Other"
+  },
+  "OPR": {
+   "fda_device_name": "Intrasaccular Flow Disruption Device",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "OQG": {
+   "fda_device_name": "Hip Prosthesis, Semi-Constrained, Cemented, Metal/Polymer, + Additive, Porous, Uncemented",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "ORR": {
+   "fda_device_name": "Neurological Stereotaxic Instrument, Real-Time Intraoperative Mri",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": "Neurological"
+  },
+  "OSR": {
+   "fda_device_name": "Pacemaker/Icd/Crt Non-Implanted Components",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "OTN": {
+   "fda_device_name": "Mesh, Surgical, Synthetic, Urogynecologic, For Stress Urinary Incontinence, Retropubic Or Transobturator",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "OTO": {
+   "fda_device_name": "Mesh, Surgical, Synthetic, Urogynecologic, For Apical Vaginal And Uterine Prolapse, Transabdominally Placed",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "OTP": {
+   "fda_device_name": "Mesh, Surgical, Synthetic, Urogynecologic, For Pelvic Organ Prolapse, Transvaginally Placed",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "OUB": {
+   "fda_device_name": "Instrument For Treatment Of Hyperhidrosis",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "OUO": {
+   "fda_device_name": "Tomographic Imager Combining Emission Computed Tomography With Nuclear Magnetic Resonance",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "OUR": {
+   "fda_device_name": "Sacroiliac Joint Fixation",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "OUT": {
+   "fda_device_name": "Intracranial Aneurysm Flow Diverter",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "OVB": {
+   "fda_device_name": "Hydrogel Spacer",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "OVD": {
+   "fda_device_name": "Intervertebral Fusion Device With Integrated Fixation, Lumbar",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "OVE": {
+   "fda_device_name": "Intervertebral Fusion Device With Integrated Fixation, Cervical",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "OWB": {
+   "fda_device_name": "Interventional Fluoroscopic X-Ray System",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "OWX": {
+   "fda_device_name": "Mesh, Surgical, Non-Absorbable, Orthopaedics, Reinforcement Of Tendon",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Muscular"
+  },
+  "OWY": {
+   "fda_device_name": "Mesh, Surgical, Collagen, Orthopaedics, Reinforcement Of Tendon",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Muscular"
+  },
+  "OXO": {
+   "fda_device_name": "Image-Intensified Fluoroscopic X-Ray System, Mobile",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "OYC": {
+   "fda_device_name": "Pump, Infusion, Insulin, To Be Used With Invasive Glucose Sensor",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "OZD": {
+   "fda_device_name": "Temporary Non-Roller Type Left Heart Support Blood Pump",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "OZO": {
+   "fda_device_name": "Automated Insulin Dosing , Threshold Suspend",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "OZP": {
+   "fda_device_name": "Automated Insulin Dosing Device System, Single Hormonal Control",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "PAH": {
+   "fda_device_name": "Mesh, Surgical, Synthetic, Urogynecologic, For Stress Urinary Incontinence, Female, Mini-Sling",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "PBI": {
+   "fda_device_name": "Prosthesis, Hip, Constrained, Cemented Or Uncemented, Metal/Polymer, + Additive",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "PDQ": {
+   "fda_device_name": "Neurosurgical Nerve Locator",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "PEW": {
+   "fda_device_name": "Implantable Transprostatic Tissue Retractor System",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "PFN": {
+   "fda_device_name": "Implanted Brain Stimulator For Epilepsy",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "PFO": {
+   "fda_device_name": "Active Implantable Bone Conduction Hearing System",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Hearing"
+  },
+  "PGN": {
+   "fda_device_name": "Growing Rod System- Magnetic Actuation",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "PGQ": {
+   "fda_device_name": "Cochlear Implant With Combined Electrical Stimulation And Acoustic Amplification",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Hearing"
+  },
+  "PHL": {
+   "fda_device_name": "Powered Exoskeleton",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "PHX": {
+   "fda_device_name": "Shoulder Prosthesis, Reverse Configuration",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "PJQ": {
+   "fda_device_name": "Agent, Occluding, Vascular, Permanent",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "PJS": {
+   "fda_device_name": "Stimulator, Electrical, Implanted, For Essential Tremor",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "PJY": {
+   "fda_device_name": "Osseoanchored Prostheses For The Rehabilitation Of Transfemoral Amputees",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "PKL": {
+   "fda_device_name": "Hemostatic Metal Clip For The Gi Tract",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "PKN": {
+   "fda_device_name": "Dilator, Cervical, Synthetic, Osmotic",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "PLO": {
+   "fda_device_name": "Meningitis/Encephalitis Pathogen Multiplex Nucleic Acid Detection System",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "PMH": {
+   "fda_device_name": "Mechanical Compression Device Fecal Incontinence (Non-Manually Operated)",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": null
+  },
+  "PML": {
+   "fda_device_name": "Bone Cement, Posterior Screw Augmentation",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "PMP": {
+   "fda_device_name": "Dorsal Root Ganglion Stimulator For Pain Relief",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "PNB": {
+   "fda_device_name": "Biliary Stent System For Benign Strictures",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "PNJ": {
+   "fda_device_name": "Leadless Pacemaker",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "PNW": {
+   "fda_device_name": "Prosthesis, Metatarsophalangeal Joint Cartilage Replacement Implant",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "POE": {
+   "fda_device_name": "Extended Depth Of Focus Intraocular Lens",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Other"
+  },
+  "POH": {
+   "fda_device_name": "Mr-Guided Focused Ultrasound System",
+   "fda_implant_flag": "N",
+   "device_class": null,
+   "area_of_use": null
+  },
+  "PQF": {
+   "fda_device_name": "Sensor, Glucose, Invasive, Non-Adjunctive",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "PZE": {
+   "fda_device_name": "Sensor, Glucose, Invasive, Non-Adjunctive, Factory-Calibrated, User-Initiated",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "PZP": {
+   "fda_device_name": "Fluid Jet Removal System",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "QAN": {
+   "fda_device_name": "Stent, Iliac Vein",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "QBJ": {
+   "fda_device_name": "Integrated Continuous Glucose Monitoring System, Factory Calibrated",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "QCA": {
+   "fda_device_name": "Intracranial Coil-Assist Stent",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "QCD": {
+   "fda_device_name": "Continuous Glucose Monitor, Implanted, Adjunctive Use",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Other"
+  },
+  "QCI": {
+   "fda_device_name": "Transcranial Magnetic Stimulation System For Obsessive-Compulsive Disorder",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "QES": {
+   "fda_device_name": "Reherniation Reduction Device",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "QFG": {
+   "fda_device_name": "Alternate Controller Enabled Insulin Infusion Pump",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "QFQ": {
+   "fda_device_name": "Ingested, Transient, Space Occupying Device For Weight Management And/Or Weight Loss",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "QGH": {
+   "fda_device_name": "Electroconvulsive Therapy Device For Catatonia, Major Depressive Disorder, And Bipolar Disorder",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "QGP": {
+   "fda_device_name": "Posterior Ratcheting Rod System",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "QHJ": {
+   "fda_device_name": "Sensor, Glucose, Implanted, Non-Adjunctive Use",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Other"
+  },
+  "QIT": {
+   "fda_device_name": "Daily Wear Soft Contact Lens To Reduce The Progression Of Myopia",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "QJI": {
+   "fda_device_name": "Interoperable Automated Glycemic Controller",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "QJP": {
+   "fda_device_name": "Catheter, Percutaneous, Neurovasculature",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Neurological"
+  },
+  "QJR": {
+   "fda_device_name": "Reagents, 2019-Novel Coronavirus Nucleic Acid",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": null
+  },
+  "QJZ": {
+   "fda_device_name": "Extracorporeal System For Long-Term Respiratory / Cardiopulmonary Failure",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "QKL": {
+   "fda_device_name": "Lipoaspirate Washing System For Aesthetic Body Contouring",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": null
+  },
+  "QLG": {
+   "fda_device_name": "Integrated Continuous Glucose Monitoring System, Factory Calibrated, Not For Use With Automated Insulin Delivery Systems",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  },
+  "QLK": {
+   "fda_device_name": "Stimulator, Neuromuscular, Lower Back Muscles, Totally Implanted For Pain Relief",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Muscular"
+  },
+  "QNI": {
+   "fda_device_name": "Resorbable Implant For Anterior Cruciate Ligament (Acl) Repair",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Muscular"
+  },
+  "QPQ": {
+   "fda_device_name": "Shoulder Spacer For Massive Irreparable Rotator Cuff Tear, Resorbable, Inflatable,  Non-Fixed",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Skeletal"
+  },
+  "QPT": {
+   "fda_device_name": "Stimulator, Tibial, Electrical, Implantable, For Urinary Incontinence",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "QPY": {
+   "fda_device_name": "Stimulator, Autonomic Nerve, Implanted For Stroke Rehabilitation",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Implant",
+   "area_of_use": "Neurological"
+  },
+  "QQS": {
+   "fda_device_name": "Stapler, Skin",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "QSK": {
+   "fda_device_name": "Hybrid Stent Graft, Thoracic Aortic Lesion Treatment",
+   "fda_implant_flag": "Y",
+   "device_class": "Non-Active Implant",
+   "area_of_use": "Cardiovascular"
+  },
+  "QTN": {
+   "fda_device_name": "Orally Ingested Transient Device For Constipation",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Other"
+  },
+  "QYX": {
+   "fda_device_name": "Outpatient Cardiac Telemetry",
+   "fda_implant_flag": "N",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "QZI": {
+   "fda_device_name": "Percutaneous Cardiac Ablation Catheter For Treatment Of Atrial Fibrillation With Irreversible Electroporation",
+   "fda_implant_flag": "N",
+   "device_class": "Non-Active Non-Implanted",
+   "area_of_use": "Cardiovascular"
+  },
+  "SBA": {
+   "fda_device_name": "Integrated Continuous Glucose Monitoring System With Sensor Containing Dexamethasone Acetate",
+   "fda_implant_flag": "Y",
+   "device_class": "Active Non-Implanted",
+   "area_of_use": "External / Body Worn"
+  }
+ }
+}

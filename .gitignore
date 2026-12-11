@@ -1,3 +1,7 @@
 site/data/
 __pycache__/
 *.pyc
+.env
+data/
+.venv/
+*.egg-info/
