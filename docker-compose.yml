@@ -1,0 +1,19 @@
+# Self-hosted setup: one container runs the scheduled jobs, one serves the dashboard on port 8000.
+#   cp .env.example data/.env   (edit it)
+#   docker compose up -d        then open http://<this machine>:8000
+# Works on Raspberry Pi (arm64) and PCs / Synology (amd64). Data, logs and the local DB live in ./data.
+services:
+  scheduler:
+    build: { context: ., args: { INSTALL_CLAUDE: "${INSTALL_CLAUDE:-0}" } }
+    image: mri-safety:local
+    command: ["scheduler"]
+    volumes: ["./data:/data"]
+    environment: { TZ: "${TZ:-Europe/Berlin}" }
+    restart: unless-stopped
+  dashboard:
+    image: mri-safety:local
+    depends_on: [scheduler]
+    command: ["dashboard", "serve"]
+    volumes: ["./data:/data"]
+    ports: ["8000:8000"]
+    restart: unless-stopped
