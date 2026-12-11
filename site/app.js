@@ -27,7 +27,8 @@ const DCLASS_ORDER = ["Active Implant", "Non-Active Implant", "Active Non-Implan
 // implant = two shades of blue, non-implant = two shades of aqua, so implant vs non-implant still reads at a glance
 const DCLASS_COLOR = { "Active Implant": "var(--s1)", "Non-Active Implant": "var(--s1-light)",
   "Active Non-Implanted": "var(--s3)", "Non-Active Non-Implanted": "var(--s3-light)" };
-const AREA_ORDER = ["Neurological", "Cardiovascular", "Skeletal", "Muscular", "Other", "No medical device", "Not classified", AWAIT];
+const AREA_ORDER = ["Neurological", "Cardiovascular", "Hearing", "Skeletal", "Muscular", "External / Body Worn", "Other",
+  "Not Stated", "No medical device", "Not classified", AWAIT];
 const DCLASS_SHORT = { "Active Implant": "Active implant", "Non-Active Implant": "Non-active implant",
   "Active Non-Implanted": "Active non-implant", "Non-Active Non-Implanted": "Non-active non-implant",
   "No device (scanner only)": "No device" };
@@ -414,7 +415,7 @@ function buildLayout() {
   };
   add("years", "Records per year, by category", "", true);
   add("deviceClass", "Device class", "Active / non-active, implant / non-implant (EU MDR definitions). Click a bar to filter.");
-  add("area", "Area of use", "Body system the involved device is used in. Combine with Device class, e.g. Active implant + Neurological.");
+  add("area", "Area of use", "Body system the involved device is used in; Hearing = hearing implant systems, External / Body Worn = devices the patient wears (insulin pumps, CGMs, hearing aids, patches). Combine with Device class, e.g. Active implant + Hearing.");
   add("hazard", "Category", "What happened to or with the device. Click a bar to filter.");
   add("outcome", "Patient outcome", "As stated or inferred from the report text.");
   add("source", "Source database", "Field safety notices and incident reports by regulator; PubMed for scientific publications.");
