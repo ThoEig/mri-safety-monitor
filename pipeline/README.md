@@ -25,14 +25,24 @@ Each section below names the module; the CLI name of each source is in `mri sour
 * Manufacturer narratives often paste labelling text ("heating may develop during an MRI
   procedure"), which fools the rules. That is why the LLM step is the decider.
 
-## Health checks (safety net): `mri_pipeline/health.py`
+## Health checks (safety net): `mri_pipeline/health.py` + `health_sources.py`
 
+    python -m mri_pipeline.health all  [--dry-run] [--max-letters 300]   # mid-month check, every source
     python -m mri_pipeline.health fda  [--dry-run] [--max-requests 250]
-    python -m mri_pipeline.health mhra [--dry-run] [--max-letters 150]
+    python -m mri_pipeline.health mhra [--dry-run] [--max-letters 150] [--refresh-days 730]
+    python -m mri_pipeline.health integrity swissmedic bfarm igj ansm hpra coded pmda pubmed fda-recall ismrm
+
+One scheduled run on the 15th checks every source (Thomas 2026-12-12), looking back 2 years where late
+additions are possible. All checks are insert-only: missing records are inserted with the source's own
+extraction code; rows only in Turso are reported, never deleted. One failing source does not stop the others;
+the run ends with a `SUMMARY` block (one line per source).
 
 - **FDA**: one openFDA `count=date_received` request on the extraction's MRI search gives hits per day. Months before the extraction frontier are re-verified when never checked, when openFDA's count changed, or when Turso lost rows: the month is re-fetched, `rules.normalise` applied, and missing candidates are inserted with `extract_job.upsert_batch`.
 - **MHRA**: every weekly GOV.UK FSN page is listed; notices neither in `incidents` nor with a verdict in `health_seen` go through `mhra_fsn.process_notice` (same steps as `run()`), MRI-obvious titles first. `run()` itself records verdicts in `health_seen`.
-- Tables: `health_ledger` (per source+month/week), `health_seen` (MHRA per notice), `health_runs` (run log). `--dry-run` writes nothing.
+- **integrity** (Turso only): per database row count vs last check (insert-only, so it must never drop), empty identifier/text/link/state, unknown `record_type`, malformed or future `date_reported`, duplicate identifier+date.
+- **Swissmedic, BfArM, IGJ, ANSM, HPRA** (`check_listed`): the source's notice list for the last 2 years; notices neither in `incidents` nor with a verdict in `health_seen` go through the extraction's per-notice steps (MRI-obvious titles first, `--max-letters` budget, rest next run). ANSM/HPRA notices before 2026-12-09 were all letter-checked by their backfills and are recorded as `backfill_checked` without a download. Stored rows the source no longer lists are reported (Swissmedic: confirmed by one API request first).
+- **FDA recalls, ANVISA + Health Canada, PMDA, PubMed, ISMRM**: read completely (PubMed: PMID list of all years; ISMRM: last 2 programmes) and compared by identifier. PubMed book chapters (StatPearls) are reported as not importable.
+- Tables: `health_ledger` (per source+month/week; `integrity` rows hold per-database counts), `health_seen` (per notice verdicts), `health_runs` (run log). `--dry-run` writes nothing.
 
 ## European Field Safety Notice jobs (added 2026-12-09)
 - `mri_pipeline/swissmedic_fsn.py`: Swissmedic FSCA list (CH). Public API at fsca.swissmedic.ch, history since 2005 (`--backfill` uses keyword search). Uses the curl binary because the site's firewall rejects Python HTTP clients.

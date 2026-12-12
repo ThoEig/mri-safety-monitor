@@ -16,10 +16,10 @@ LLM analysis (each pathway on its own)
   mri link [candidates|status|gemini|next|apply]   strict duplicate linking
 
 Other
-  mri health fda|mhra                  gap checks (safety net)
+  mri health all|<source>...          gap + integrity checks (safety net), 2-year lookback
   mri db init | info | pull            local SQLite: create / show counts / copy all of Turso into it
   mri dashboard export | serve         dashboard on this machine
-  mri run <job>                        monthly | gemini | claude | health-fda | health-mhra | export (lock+log)
+  mri run <job>                        monthly | gemini | claude | health | export (lock+log)
   mri scheduler                        run the jobs on their schedule (Docker / NAS)
 
 Global option: --db FILE uses a local SQLite file instead of Turso (same as MRI_SQLITE=FILE).
