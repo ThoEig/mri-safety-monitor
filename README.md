@@ -125,14 +125,13 @@ Same site as GitHub Pages; the export never puts a database key into the browser
 ## 6. Scheduling
 
 `mri run <job>` runs one job with a lock (no two jobs write at once), a log in `data/logs/` and an optional
-ntfy push: `monthly`, `gemini`, `claude`, `health-fda`, `health-mhra`, `export`.
+ntfy push: `monthly`, `gemini`, `claude`, `health` (all sources; `health-fda` / `health-mhra` for one), `export`.
 
 Either keep `mri scheduler` running (Docker does this; defaults below, change with `MRI_CRON_*`), or use cron:
 
     # crontab -e   (Raspberry Pi / Linux; adjust the path)
     23 4 3 * *   cd ~/mri-safety-monitor && .venv/bin/mri run monthly
-    30 5 10 * *  cd ~/mri-safety-monitor && .venv/bin/mri run health-fda
-    30 5 12 * *  cd ~/mri-safety-monitor && .venv/bin/mri run health-mhra
+    30 5 15 * *  cd ~/mri-safety-monitor && .venv/bin/mri run health
     8 */4 * * *  cd ~/mri-safety-monitor && .venv/bin/mri run gemini
     37 1 * * *   cd ~/mri-safety-monitor && .venv/bin/mri run claude
     17 6 * * *   cd ~/mri-safety-monitor && .venv/bin/mri run export

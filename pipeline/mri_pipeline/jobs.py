@@ -4,7 +4,7 @@
                       FDA link verification inside the FDA step
   mri run gemini      Gemini free-tier backlog run (+ strict linking), needs GEMINI_API_KEY
   mri run claude      Claude Code CLI backlog run (+ strict linking), needs a signed-in Claude Code
-  mri run health-fda | health-mhra
+  mri run health      mid-month health check of every source (health-fda | health-mhra: one source)
   mri run export      dashboard export
   mri scheduler       runs all of the above on their schedule (for Docker / Synology, where cron is awkward)
 
@@ -26,8 +26,9 @@ from .config import data_dir, load_env
 # cron-style default schedules (local time of the machine; override with env MRI_CRON_<JOB>, "off" disables)
 DEFAULT_CRON = {
     "monthly": "23 4 3 * *",       # 3rd of the month 04:23 (as the cloud job)
-    "health-fda": "30 5 10 * *",
-    "health-mhra": "30 5 12 * *",
+    "health": "30 5 15 * *",        # mid-month health check of ALL sources (Thomas 2026-12-12)
+    "health-fda": "off",            # single-source checks, still runnable by hand
+    "health-mhra": "off",
     "gemini": "8 */4 * * *",        # every 4 h; skipped when GEMINI_API_KEY is not set
     "claude": "37 1 * * *",         # nightly; skipped unless MRI_CLAUDE_ENABLED=1
     "export": "17 6 * * *",         # dashboard data, after the nightly LLM runs
@@ -124,6 +125,8 @@ def _steps(job: str):
         return [("link candidates", linking.main, ["candidates"]),
                 ("claude analysis", llm_claude.main, ["run"]),
                 ("claude linking", llm_claude.main, ["link"])]
+    if job == "health":
+        return [("health all", health.main, ["all", "--max-letters", os.environ.get("MRI_HEALTH_LETTERS", "300")])]
     if job in ("health-fda", "health-mhra"):
         return [(job, health.main, [job.split("-")[1]])]
     if job == "export":
@@ -151,7 +154,7 @@ def run_job(job: str) -> int:
     print(summary, file=log)
     log.close()
     print(summary)
-    if failed or job in ("monthly", "health-fda", "health-mhra"):
+    if failed or job in ("monthly", "health", "health-fda", "health-mhra"):
         notify(summary)
     return 1 if failed else 0
 

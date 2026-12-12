@@ -4,6 +4,7 @@ source's own extraction code.
   python -m mri_pipeline.health fda            # FDA MAUDE via openFDA
   python -m mri_pipeline.health mhra           # UK MHRA Field Safety Notices
   python -m mri_pipeline.health all --dry-run  # report only, write nothing
+  python -m mri_pipeline.health all            # mid-month check of every source (health_sources.py)
 
 How it decides what is missing
 ------------------------------
@@ -276,24 +277,75 @@ def check_mhra(st, max_letters: int = 150, dry_run: bool = False, until: str | N
     return stats
 
 
+ORDER = ["integrity", "fda", "mhra", "swissmedic", "bfarm", "igj", "ansm", "hpra", "coded", "pmda", "pubmed",
+         "fda-recall", "ismrm"]
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("source", choices=["fda", "mhra", "all"])
+    from . import health_sources as hs
+    ap = argparse.ArgumentParser(description="Health checks; 'all' = the mid-month check of every source")
+    ap.add_argument("source", nargs="+", choices=ORDER + ["all"])
     ap.add_argument("--dry-run", action="store_true", help="report gaps, write nothing at all")
     ap.add_argument("--max-requests", type=int, default=250, help="openFDA request budget (~1.4 s each; keeps a run under ~6 min)")
-    ap.add_argument("--max-letters", type=int, default=150, help="MHRA letter (PDF) budget")
+    ap.add_argument("--max-letters", type=int, default=150, help="letter (PDF) budget per FSN source")
+    ap.add_argument("--refresh-days", type=int, default=hs.LOOKBACK_DAYS,
+                    help="MHRA: re-read weekly pages published within this many days (default 2 years)")
+    ap.add_argument("--since", help="FSN sources except MHRA: ISO date, default 2 years back")
     ap.add_argument("--until", help="FDA: YYYY-MM, MHRA: YYYY-MM-DD; check only before this")
     ap.add_argument("--local")
     a = ap.parse_args(argv)
     st = store.connect(a.local)
     if not a.dry_run:
         ensure_schema(st)
-    out = {}
-    if a.source in ("fda", "all"):
-        out["fda"] = check_fda(st, a.max_requests, a.dry_run, a.until if a.source == "fda" else None)
-    if a.source in ("mhra", "all"):
-        out["mhra"] = check_mhra(st, a.max_letters, a.dry_run, a.until if a.source == "mhra" else None)
-    print(json.dumps(out, indent=1))
+    todo = ORDER if "all" in a.source else [s for s in ORDER if s in a.source]
+    one = len(todo) == 1
+    out, failed = {}, []
+    for name in todo:
+        print(f"\n=== health {name} ({db.now()[:16]})", flush=True)
+        try:  # one failing source must not stop the others
+            if name == "integrity":
+                r = hs.check_integrity(st, a.dry_run)
+            elif name == "fda":
+                r = check_fda(st, a.max_requests, a.dry_run, a.until if one else None)
+            elif name == "mhra":
+                r = check_mhra(st, a.max_letters, a.dry_run, a.until if one else None, a.refresh_days)
+            elif name in hs.LISTED:
+                r = hs.check_listed(st, hs.LISTED[name](), a.max_letters, a.dry_run, a.since)
+            else:
+                r = hs.FULL[name](st, a.dry_run)
+            out[name] = r
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            failed.append(name)
+            out[name] = {"error": f"{type(e).__name__}: {e}"}
+    print(json.dumps(out, indent=1, default=str))
+    print(summary(out, failed))
+    if failed:
+        raise SystemExit(f"health checks failed: {', '.join(failed)}")
+    return out
+
+
+def summary(out: dict, failed: list) -> str:
+    """One line per source, for the scheduled task's report."""
+    lines = []
+    for name, r in out.items():
+        if "error" in r:
+            lines.append(f"{name}: FAILED ({r['error'][:120]})")
+            continue
+        parts = r.values() if name == "coded" else [r]
+        for p in parts:
+            bits = [f"{p.get('missing_found', 0)} missing found"]
+            if p.get("vanished"):
+                bits.append(f"{len(p['vanished'])} only in Turso")
+            if p.get("orphans"):
+                bits.append(f"{p['orphans']} only in Turso")
+            if p.get("pending"):
+                bits.append(f"{p['pending']} notices left for next run")
+            if name == "integrity":
+                bits = [f"{p.get('periods_suspect', 0)} databases with findings"]
+            lines.append(f"{name}: " + ", ".join(bits))
+    return "SUMMARY\n" + "\n".join(lines)
 
 
 if __name__ == "__main__":
