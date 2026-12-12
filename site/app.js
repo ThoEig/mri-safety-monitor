@@ -38,6 +38,12 @@ const STATUS_ORDER = ["MRI-related", "Not MRI-related"];
 const SOURCE_DIMS = new Set(["source", "type", "country", "manufacturer"]);
 const isPub = r => r[C.RT] === pubCode;
 let awaitingN = 0, awaitCode = -1, analysedTotal = 0;
+// Tiles are relative to confirmed MRI incidents (Thomas, 2026-12-12): regulator records the LLM confirmed as
+// MRI-related; linked duplicates counted once unless the tick box shows all. Publications are never incidents.
+let confirmedTotal = 0, confirmedAll = 0, yesCode = -1;
+// device-related vs not (Thomas, 2026-12-12): not device-related = scanner only + non-medical objects
+const CAT_DEVICE = "Medical Device Incident", CAT_SCANNER = "Scanner-Based Incident Only",
+  CAT_OBJECT = "Non-Medical Device Incident (External Devices)";
 
 let regionNames = null;
 try { regionNames = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) { /* old browser */ }
@@ -130,6 +136,14 @@ async function load() {
   for (const r of D.rows) { const [k, p] = rowDate(r); dkey.push(k); dprec.push(p); }
   awaitCode = codeOf("status", AWAIT);
   analysedTotal = D.rows.reduce((n, r) => n + (r[C.STAT] !== awaitCode), 0);
+  yesCode = codeOf("status", "MRI-related");
+  { const groups = new Set();
+    D.rows.forEach((r, i) => {
+      if (r[C.STAT] !== yesCode || isPub(r)) return;
+      confirmedAll++;
+      if (groupOf[i] >= 0) groups.add(groupOf[i]); else confirmedTotal++;
+    });
+    confirmedTotal += groups.size; }
   hay = D.rows.map(r => [r[C.ID], r[C.DEV], r[C.MRAW], D.dicts.manufacturer[r[C.MANU]], r[C.SUM], r[C.DBID], r[C.TITLE]]
     .filter(Boolean).join(" \u0001 ").toLowerCase());
   const exported = new Date(D.exported);
@@ -438,21 +452,24 @@ function update() {
 }
 
 function renderTiles() {
-  const rows = D.rows, st = D.dicts.status, out = D.dicts.outcome;
-  let yes = 0, serious = 0, device = 0, pubs = 0, pubYes = 0, pubCases = 0, pubDevice = 0;
-  const cat = D.dicts.category;
+  const rows = D.rows, out = D.dicts.outcome, cat = D.dicts.category;
+  let yes = 0, notYes = 0, serious = 0, device = 0, scanner = 0, object = 0, pubs = 0, pubYes = 0, pubCases = 0, pubDevice = 0;
   for (const i of matched) {
-    if (isPub(rows[i])) {   // publications never count as incidents
+    const r = rows[i], c = cat[r[C.CAT]];
+    if (isPub(r)) {   // publications never count as incidents
       pubs++;
-      if (st[rows[i][C.STAT]] === "MRI-related") pubYes++;
-      if (/^Case (Report|Series)$/.test(D.dicts.studyType[rows[i][C.STUDY]])) pubCases++;
-      if (cat[rows[i][C.CAT]] === "Medical Device Incident") pubDevice++;
+      if (r[C.STAT] === yesCode) pubYes++;
+      if (/^Case (Report|Series)$/.test(D.dicts.studyType[r[C.STUDY]])) pubCases++;
+      if (c === CAT_DEVICE) pubDevice++;
       continue;
     }
-    const s = st[rows[i][C.STAT]], o = out[rows[i][C.OUT]];
-    if (s === "MRI-related") yes++;
+    if (r[C.STAT] !== yesCode) { notYes++; continue; }   // tiles count confirmed MRI incidents only
+    yes++;
+    const o = out[r[C.OUT]];
     if (o === "Fatal" || o === "Irreversible Harm") serious++;
-    if (cat[rows[i][C.CAT]] === "Medical Device Incident") device++;
+    if (c === CAT_DEVICE) device++;
+    else if (c === CAT_SCANNER) scanner++;
+    else if (c === CAT_OBJECT) object++;
   }
   // every tile: count + percentage (Thomas, 2026-12-10)
   const tile = (lab, val, of, sub, hero) => h("div", { class: `tile${hero ? " hero" : ""}` },
@@ -460,20 +477,37 @@ function renderTiles() {
     h("div", { class: "value" }, fmt(val), h("span", { class: "pct", text: pct(val, of) })),
     sub ? h("div", { class: "sub", text: sub }) : null);
   const base = state.showPending ? rows.length : analysedTotal;
-  if (pubs && pubs === matched.length) document.getElementById("tiles").replaceChildren(
+  if (pubs && pubs === matched.length) { document.getElementById("tiles").replaceChildren(
     tile("Scientific publications shown", pubs, base, `of ${fmt(base)} ${state.showPending ? "records in the database" : "analysed records"}; studies, not incident reports`, true),
     tile("About MRI safety", pubYes, pubs, "of publications shown"),
     tile("About a medical device", pubDevice, pubs, "of publications shown (implants, pumps, monitors ...)"),
     tile("Published clinical cases", pubCases, pubs, "of publications shown (case reports and series)"));
-  else {
-    const reg = matched.length - pubs, note = pubs ? "; publications not counted" : "";
+    document.getElementById("tiles").classList.remove("split");
+  } else {
+    const total = state.showLinked ? confirmedAll : confirmedTotal;
+    const extra = [notYes ? `${fmt(notYes)} not MRI-related records` : "", pubs ? `${fmt(pubs)} scientific publications` : ""]
+      .filter(Boolean).join(" and ");
+    const nonDevice = scanner + object, unclassified = yes - device - nonDevice;
+    const seg = (n, cls, title) => n ? h("span", { class: cls, style: `flex-grow:${n}`, title }) : null;
+    const split = h("div", { class: "tile split-tile" },
+      h("div", { class: "label", text: "Device-related vs not device-related" }),
+      h("div", { class: "value split-values" },
+        h("span", { class: "dot dev" }), h("span", { text: pct(device, yes) }), h("span", { class: "pct", text: "device" }),
+        h("span", { class: "dot nondev" }), h("span", { text: pct(nonDevice, yes) }), h("span", { class: "pct", text: "no device" })),
+      h("div", { class: "splitbar", role: "img",
+        "aria-label": `${pct(device, yes)} device-related, ${pct(nonDevice, yes)} not device-related` },
+        seg(device, "dev", `Device-related: ${fmt(device)}`), seg(nonDevice, "nondev", `Not device-related: ${fmt(nonDevice)}`),
+        seg(unclassified, "uncl", `Not classified: ${fmt(unclassified)}`)),
+      h("div", { class: "sub", text: `of confirmed MRI incidents shown: ${fmt(device)} with a medical device other than the scanner; ` +
+        `${fmt(nonDevice)} without (${fmt(scanner)} scanner only, ${fmt(object)} non-medical objects)` +
+        (unclassified ? `; ${fmt(unclassified)} not classified` : "") }));
     document.getElementById("tiles").replaceChildren(
-      tile("Records shown", matched.length, base, pubs
-        ? `of ${fmt(base)} · ${fmt(reg)} regulator records + ${fmt(pubs)} scientific publications`
-        : `of ${fmt(base)} ${state.showPending ? "records in the database" : "analysed records"}`, true),
-      tile("Confirmed MRI-related reports", yes, reg, `of regulator records shown${note}`),
-      tile("Device-related incidents", device, reg, `of regulator records shown: a medical device other than the scanner was involved${note}`),
-      tile("Fatal or irreversible harm", serious, reg, `of regulator records shown${note}`));
+      tile("Confirmed MRI incidents shown", yes, total,
+        `of ${fmt(total)} confirmed MRI incidents in the database (regulator records the LLM confirmed as MRI-related)` +
+        (extra ? `; ${extra} shown but not counted` : ""), true),
+      split,
+      tile("Fatal or irreversible harm", serious, yes, "of confirmed MRI incidents shown"));
+    document.getElementById("tiles").classList.add("split");
   }
   const n = document.getElementById("notice");
   const cb = h("input", { type: "checkbox", id: "showPending" });

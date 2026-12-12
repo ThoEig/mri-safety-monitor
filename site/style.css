@@ -79,6 +79,14 @@ header.top p { margin: 2px 0 0; color: var(--text-2); }
 .tile .value { font-size: 28px; font-weight: 600; margin-top: 2px; }
 .tile.hero .value { font-size: 48px; line-height: 1.05; }
 .tile .sub { color: var(--text-2); font-size: 12px; margin-top: 2px; }
+.tiles.split { grid-template-columns: 1.3fr 1.7fr 1fr; }
+.split-values { display: flex; align-items: baseline; gap: 6px; }
+.split-values .pct { margin-left: 0; margin-right: 14px; }
+.split-values .dot { width: 10px; height: 10px; border-radius: 50%; align-self: center; }
+.splitbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 8px 0 6px; gap: 2px; }
+.split-tile .dev { background: var(--s1); }
+.split-tile .nondev { background: var(--s2); }
+.split-tile .uncl { background: var(--muted-1); }
 
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 12px; min-width: 0; }
@@ -153,7 +161,7 @@ footer p { margin: 4px 0; }
 .loading { padding: 80px 0; text-align: center; color: var(--text-2); }
 
 @media (max-width: 900px) {
-  .tiles { grid-template-columns: 1fr; }
+  .tiles, .tiles.split { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr; }
   .list .col-hide { display: none; }
   .detail dl { grid-template-columns: 1fr; }
